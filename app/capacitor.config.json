@@ -1,0 +1,7 @@
+{
+  "appId": "com.gitwallaby.study",
+  "appName": "study",
+  "webDir": "www",
+  "backgroundColor": "#11131f",
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}
