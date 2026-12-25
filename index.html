@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>study 版 202612251658</title>
+<title>study 版 202612251659</title>
 <script>
 /* 最初の描画の前に、明るい配色か暗い配色かを決める(ちらつき防止) */
 (function () { var t = null; try { t = localStorage.getItem("study_theme"); } catch (e) {}
@@ -61,7 +61,7 @@ nav.bot .ic{width:var(--f3);height:var(--f3)}
 <body>
 <div id="app">
 <header class="top">
-  <h1>study<span class="ver">版 202612251658</span></h1>
+  <h1>study<span class="ver">版 202612251659</span></h1>
   <button class="icbtn" id="hsync" type="button" aria-label="ドライブと同期" data-ico="cloud"></button>
 </header>
 <div class="banner u-hide" id="banner">この端末では保存できません</div>
@@ -431,11 +431,13 @@ window.Units = (function () {
 <!-- /part:Units -->
 <!-- part:Drill v202612251651 needs:Units,Store -->
 <script>
-/* Drill: 出題パターン(一番下の箱)の集まりを扱う。画面は知らない。
+/* Drill: 出題パターン(一番下の箱)の集まりと、次に出す順番。画面は知らない。
    Drill.leaves(箱) = その下の出題パターン / Drill.stat(箱) = {n, r1, r2, r3} / Drill.scope(箱の id, "" は全部) = 出題パターンの配列
-   Drill.resume() = 「続きから」で開くパターンの id(前に開いていたもの。無ければ、できたでない最初のもの) / Drill.seen(id) = 開いたことを覚える */
+   Drill.next(範囲の id, いまの id) = 次に出す id。順番は あやしい → できない → まだ → できた(古い順)。
+     この回で答えたものは、範囲の中を一回りするまで出さない / Drill.done(id) = この回で答えた
+   Drill.resume() = 「続きから」で開く id(前に開いていたもの。無ければ次に出すもの) / Drill.seen(id) = 開いたことを覚える */
 window.Drill = (function () {
-  var LAST = "study_last";
+  var LAST = "study_last", RANK = { 2: 0, 3: 1, 0: 2, 1: 3 }, answered = {};
   function leaves(n) { return n.kids.length ? n.kids.reduce(function (a, k) { return a.concat(leaves(k)); }, []) : [n]; }
   function stat(n) {
     var st = { n: 0, r1: 0, r2: 0, r3: 0 };
@@ -448,14 +450,21 @@ window.Drill = (function () {
     return roots.reduce(function (a, r) { return a.concat(leaves(r)); }, []);
   }
   function isLeaf(n) { return !!n && !n.exit && !n.kids.length; }
-  function seen(id) { Store.setPref(LAST, id); }
-  function resume() {
-    var last = Units.get(Store.pref(LAST) || "");
-    if (isLeaf(last)) return last.id;
-    var all = scope("");
-    return (all.filter(function (p) { return Store.result(p.id) !== 1; })[0] || all[0]).id;
+  function next(id, current) {
+    var cands = scope(id).filter(function (p) { return p.id !== current; });
+    if (!cands.length) cands = scope(id);
+    var pool = cands.filter(function (p) { return !answered[p.id]; });
+    if (!pool.length) { cands.forEach(function (p) { delete answered[p.id]; }); pool = cands; }
+    var list = pool.map(function (p, i) { return { id: p.id, k: RANK[Store.result(p.id)], t: Store.rec(p.id).rt || 0, i: i }; });
+    list.sort(function (a, b) { return a.k - b.k || a.t - b.t || a.i - b.i; });
+    return list[0].id;
   }
-  return { leaves: leaves, stat: stat, scope: scope, isLeaf: isLeaf, seen: seen, resume: resume };
+  function done(id) { answered[id] = 1; }
+  function undone(id) { delete answered[id]; }
+  function seen(id) { Store.setPref(LAST, id); }
+  function resume() { var last = Units.get(Store.pref(LAST) || ""); return isLeaf(last) ? last.id : next("", ""); }
+  function weak() { return scope("").filter(function (p) { return Store.result(p.id) === 2; }); }
+  return { leaves: leaves, stat: stat, scope: scope, isLeaf: isLeaf, next: next, done: done, undone: undone, seen: seen, resume: resume, weak: weak };
 })();
 </script>
 <!-- /part:Drill -->
@@ -493,7 +502,7 @@ window.Prompt = (function () {
 })();
 </script>
 <!-- /part:Prompt -->
-<!-- part:Store v202612251325 needs:DriveSync,Prompt -->
+<!-- part:Store v202612251651 needs:DriveSync,Prompt -->
 <script>
 /* Store: 記録を持つ1か所。端末への保存・直した時刻・ドライブとの混ぜ合わせ・バックアップの形を受け持つ。画面はここの中身を直接書き換えない。
    Store.init({ids: 箱の id, onSave: function(保存できたか)})
@@ -528,6 +537,19 @@ window.Store = (function () {
   function setRec(id, key, val) { var r = Object.assign({}, rec(id)); r[key] = val; S["n_" + id] = r; save(); }
   /* 出題パターンの結果: 1=できた 2=あやしい 3=できない 0=まだ。新しい欄 res が無い古い記録は、理解度 und から読む(解ける=できた、あいまい・分かった=あやしい) */
   function result(id) { var r = rec(id); return r.res || { 1: 2, 2: 2, 3: 1 }[r.und] || 0; }
+  function today() { var t = stamp(); return t.slice(0, 4) + "-" + t.slice(4, 6) + "-" + t.slice(6, 8); }
+  /* 結果を記録する(res 1=できた 2=あやしい 3=できない)。欄 res・rt を足し、古い版でも読めるように理解度 und もそろえる。戻り値=取り消す関数 */
+  function record(id, res) {
+    var key = "n_" + id, prev = Object.assign({}, rec(id)), d = today(), day = S.days[d] || (S.days[d] = {}), prevDay = day[id] || 0;
+    S[key] = Object.assign({}, prev, { res: res, rt: Date.now(), und: { 1: 3, 2: 2, 3: 1 }[res] });
+    day[id] = res; save();
+    return function () {
+      var r = Object.assign({}, rec(id));
+      ["res", "rt", "und"].forEach(function (f) { if (prev[f] === undefined) delete r[f]; else r[f] = prev[f]; });
+      S[key] = r; if (S.days[d]) S.days[d][id] = prevDay; save();
+    };
+  }
+  function todayCount() { var d = S.days[today()] || {}; return Object.keys(d).filter(function (k) { return d[k]; }).length; }
   function level() { return S.level || 2; }
   function setLevel(v) { S.level = v; save(); }
   function templates() { return S.tpl; }
@@ -550,13 +572,13 @@ window.Store = (function () {
   function sync() { return DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: envelope, apply: merge }); }
   function synced() { snapPrev = DriveSync.snap(S, keys); write(); setPref(AT_KEY, stamp()); }
   function lastSync() { return pref(AT_KEY); }
-  return { init: init, ok: function () { return storeOK; }, pref: pref, setPref: setPref, rec: rec, setRec: setRec, result: result, level: level, setLevel: setLevel,
+  return { init: init, ok: function () { return storeOK; }, pref: pref, setPref: setPref, rec: rec, setRec: setRec, result: result, record: record, todayCount: todayCount, level: level, setLevel: setLevel,
     templates: templates, addTemplate: addTemplate, removeTemplate: removeTemplate, editTemplate: editTemplate, resetTemplates: resetTemplates,
     stamp: stamp, envelope: envelope, parseBackup: parseBackup, replace: replace, wipe: wipe, sync: sync, synced: synced, lastSync: lastSync };
 })();
 </script>
 <!-- /part:Store -->
-<!-- part:Toast v202612251325 needs:Ui -->
+<!-- part:Toast v202612251651 needs:Ui,Btn -->
 <style>
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--footh) + var(--s2));max-width:calc(var(--wide) - var(--s3) * 2);width:calc(100% - var(--s3) * 2);background:var(--card2);border:var(--line-w) solid var(--line);border-radius:var(--r1);padding:var(--s2);font-size:var(--f1);text-align:center;z-index:9;display:flex;align-items:center;justify-content:center;gap:var(--s2)}
 .toast.w{color:var(--warn)}
@@ -564,26 +586,30 @@ window.Store = (function () {
 .msg.w{color:var(--warn)}
 </style>
 <script>
-/* Toast: お知らせ。Toast.show(文, 注意か) = 下に少しのあいだ出す / Toast.say(欄の id, 文, 注意か) = 画面の中の欄(.msg)に出す */
+/* Toast: お知らせ。Toast.show(文, 注意か, ボタン名, 押したときの動き) = 下に少しのあいだ出す / Toast.say(欄の id, 文, 注意か) = 画面の中の欄(.msg)に出す */
 window.Toast = (function () {
   var timer = null;
-  function show(text, warn) {
+  function show(text, warn, label, act) {
     var t = document.getElementById("toast"); clearTimeout(timer); t.textContent = text; t.className = "toast" + (warn ? " w" : "");
-    timer = setTimeout(function () { Ui.show(t, false); }, warn ? 6000 : 2000);
+    if (act) {
+      t.insertAdjacentHTML("beforeend", Btn.html(label, { kind: "sub", size: "sm", attr: 'type="button"', icon: false }));
+      t.lastChild.addEventListener("click", function (ev) { ev.stopPropagation(); clearTimeout(timer); Ui.show(t, false); act(); });
+    }
+    timer = setTimeout(function () { Ui.show(t, false); }, warn || act ? 5000 : 2000);
   }
   function say(id, text, warn) { var m = document.getElementById(id); if (!m) return; m.className = "msg" + (warn ? " w" : ""); m.textContent = text; }
   return { show: show, say: say };
 })();
 </script>
 <!-- /part:Toast -->
-<!-- part:Opener v202612251325 needs:GAuth,Toast,Btn -->
+<!-- part:Opener v202612251651 needs:GAuth,Store,Toast,Btn -->
 <style>
 .off-copy{position:fixed;top:0;left:0;opacity:0}
 </style>
 <script>
 /* Opener: 文章をコピーして、外のAIやページを開く。
    Opener.buttons() = AI のボタン3つ(data-ai) / Opener.ask(AIの名前, 文) = コピーしてそのAIを開く
-   Opener.copyWithNotice(文) = コピーして結果を知らせる / Opener.open(URL) */
+   Opener.copyWithNotice(文) = コピーして結果を知らせる / Opener.open(URL) / Opener.preferred() = 前に使ったAI [id, 名前, URL] */
 window.Opener = (function () {
   var AIS = [["claude", "Claude", "https://claude.ai/new"], ["chatgpt", "ChatGPT", "https://chatgpt.com/"], ["gemini", "Gemini", "https://gemini.google.com/app"]];
   function copyNow(text) {
@@ -600,12 +626,14 @@ window.Opener = (function () {
   function notice(p) { p.then(function () { Toast.show("コピーしました"); }, function () { Toast.show("コピーできませんでした", true); }); return p; }
   /* アプリの中では、同じ画面の行き先を外の住所にすると端末のブラウザやAIのアプリが開く(アプリの画面は残る) */
   function open(url) { if (GAuth.native()) location.href = url; else window.open(url, "_blank", "noopener"); }
+  function preferred() { var k = Store.pref("study_ai"); return AIS.filter(function (x) { return x[0] === k; })[0] || AIS[0]; }
   function ask(key, text) {
+    Store.setPref("study_ai", key);
     var p = notice(copy(text)), url = AIS.filter(function (x) { return x[0] === key; })[0][2];
     if (GAuth.native()) p.then(function () { open(url); }, function () {}); else open(url);
   }
   function buttons() { return AIS.map(function (a) { return Btn.html(a[1], { size: "sm", icon: "ext", attr: 'type="button" data-ai="' + a[0] + '"' }); }).join(""); }
-  return { buttons: buttons, ask: ask, open: open, copyWithNotice: function (text) { notice(copy(text)); } };
+  return { buttons: buttons, preferred: preferred, ask: ask, open: open, copyWithNotice: function (text) { notice(copy(text)); } };
 })();
 </script>
 <!-- /part:Opener -->
@@ -715,9 +743,52 @@ window.Tree = (function () {
 })();
 </script>
 <!-- /part:Tree -->
+<!-- part:Answer v202612251651 needs:Store,Drill,Prompt,Opener,Toast,Ui,Btn -->
+<style>
+.ans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);width:100%}
+.btn.res{background:transparent;color:var(--txt);border-color:var(--line);border-bottom:var(--s1) solid var(--c);padding:var(--s1)}
+.btn.res.on{background:var(--c);border-color:var(--c);color:var(--on-mark)}
+.btn.res.r1{--c:var(--ok)}.btn.res.r2{--c:var(--warn)}.btn.res.r3{--c:var(--bad)}
+.btn.lvb{width:auto;min-width:calc(var(--tap) + var(--s3));flex:none}
+</style>
+<script>
+/* Answer: 出題パターンの画面の下の操作。1回押して問題をAIに頼み、戻って結果を1回押すと記録して次が出る。
+   Answer.html(箱) / Answer.click(属性を読む関数, 箱, 範囲の id, 次を開く関数) → 自分の押下なら true */
+window.Answer = (function () {
+  var WORD = { 1: "できた", 2: "あやしい", 3: "できない" };
+  function question(n) {
+    var list = Store.templates();
+    if (!list.some(function (t) { return t.id === "t4"; })) list = Prompt.defaults();
+    return Prompt.text("t4", list, { name: n.name, path: Units.parentPath(n), level: Store.level(), memo: Store.rec(n.id).memo || "なし", exit: (Units.exitsOf(n)[0] || Units.exits[0]).name });
+  }
+  function html(n) {
+    var r = Store.result(n.id);
+    return '<div class="dockrow">' + Btn.html(Opener.preferred()[1] + " で問題", { size: "wide", icon: "ext", attr: 'type="button" data-quiz="1"' }) +
+      Btn.html("Lv" + Store.level(), { kind: "sub", cls: "lvb", icon: false, attr: 'type="button" data-lvnext="1" aria-label="レベル ' + Store.level() + '"' }) + "</div>" +
+      '<div class="dockrow"><div class="ans">' + [3, 2, 1].map(function (i) {
+        return Btn.html(WORD[i], { kind: "sub", cls: "res r" + i + (r === i ? " on" : ""), icon: false, attr: 'type="button" data-res="' + i + '" aria-pressed="' + (r === i) + '"' });
+      }).join("") + "</div></div>";
+  }
+  function click(a, n, scopeId, open, redraw) {
+    if (a("data-quiz")) Opener.ask(Opener.preferred()[0], question(n));
+    else if (a("data-lvnext")) { Store.setLevel(Store.level() % 5 + 1); redraw(); }
+    else if (a("data-res")) {
+      var res = +a("data-res"), undo = Store.record(n.id, res);
+      Drill.done(n.id);
+      open(Drill.next(scopeId, n.id));
+      Toast.show(WORD[res] + "・今日 " + Store.todayCount(), false, "戻す", function () { undo(); Drill.undone(n.id); open(n.id); });
+    }
+    else return false;
+    return true;
+  }
+  return { html: html, click: click };
+})();
+</script>
+<!-- /part:Answer -->
 <!-- part:TreeScreen v202612251651 needs:Units,Store,Drill,Tree,Opener,Ui,Btn -->
 <style>
 .btn.resume{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.btn.weak{width:auto;flex:none;border-color:var(--warn)}
 .resume small{font-size:var(--f1);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 </style>
 <script>
@@ -739,23 +810,25 @@ window.TreeScreen = (function () {
       Btn.html("学習指導要領", { kind: "sub", icon: "ext", cls: "u-mt10", attr: 'type="button" data-url="' + Units.guide + '"' });
   }
   function dock() {
-    var p = Units.get(Drill.resume());
-    return '<div class="dockrow">' + Btn.html('<span>続きから</span><small>' + Ui.esc(p.name) + "</small>", { size: "wide", cls: "resume", attr: 'type="button" data-resume="1"' }) + "</div>";
+    var p = Units.get(Drill.resume()), w = Drill.weak().length;
+    return '<div class="dockrow">' + Btn.html('<span>続きから</span><small>' + Ui.esc(p.name) + "</small>", { size: "wide", cls: "resume", attr: 'type="button" data-resume="1"' }) +
+      (w ? Btn.html("あやしい " + w, { kind: "sub", cls: "weak", icon: false, attr: 'type="button" data-weak="1"' }) : "") + "</div>";
   }
   function click(a) {
     if (a("data-tw")) toggle(a("data-tw"));
     else if (a("data-go")) app.go("#n=" + a("data-go"));
     else if (a("data-url")) Opener.open(a("data-url"));
-    else if (a("data-resume")) app.go("#n=" + Drill.resume());
+    else if (a("data-resume")) app.start("", Drill.resume());
+    else if (a("data-weak")) app.start("", Drill.next("", ""));
   }
   return { init: init, html: html, dock: dock, click: click, toggle: toggle, treeHtml: treeHtml };
 })();
 </script>
 <!-- /part:TreeScreen -->
-<!-- part:NodeScreen v202612251651 needs:Units,Store,Drill,Prompt,Pick,Tree,TreeScreen,Opener,Ui,Btn -->
+<!-- part:NodeScreen v202612251651 needs:Units,Store,Drill,Answer,Prompt,Pick,Tree,TreeScreen,Opener,Ui,Btn -->
 <style>
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:var(--f1);color:var(--sub)}
-.crumb a{color:var(--acct);text-decoration:none;padding:var(--s2) var(--s1)}
+.crumb a{color:var(--acct);text-decoration:none;padding:var(--s1) var(--s1)}
 .prog{display:flex;align-items:center;gap:var(--s2);font-size:var(--f1);color:var(--sub);margin-bottom:var(--s2)}
 </style>
 <script>
@@ -803,12 +876,19 @@ window.NodeScreen = (function () {
     var h = crumb(n) + "<h3>" + Ui.esc(n.name) + "</h3>";
     h += n.un ? '<div class="u-mb10">' + Tree.tag(n).trim() + "</div>" : n.ref ? '<div class="u-mb10"><span class="tag">指導要領 ' + Ui.esc(n.ref) + "</span></div>" : "";
     if (n.kids.length) h += '<div class="prog">' + Tree.bar(Drill.stat(n)) + "</div>";
-    h += Pick.seg(UND, r.und | 0, "data-und", "理解度") + links(n) + askArea(n);
+    h += (Drill.isLeaf(n) ? "" : Pick.seg(UND, r.und | 0, "data-und", "理解度")) + links(n) + askArea(n);
     return h + '<h2>メモ</h2><textarea id="memo" rows="4" aria-label="メモ">' + Ui.esc(r.memo || "") + "</textarea>";
+  }
+  function dock() {
+    var n = node();
+    if (Drill.isLeaf(n)) return Answer.html(n);
+    return '<div class="dockrow">' + Btn.html(n.exit ? "関係する単元から出題" : "この単元から出題", { size: "wide", attr: 'type="button" data-start="' + n.id + '"' }) + "</div>";
   }
   function refill() { sel.text = selText(); document.getElementById("q").value = sel.text; }
   function click(a) {
-    if (a("data-go")) app.go("#n=" + a("data-go"));
+    if (Drill.isLeaf(node()) && Answer.click(a, node(), app.scope(), app.next, app.render)) return;
+    if (a("data-start")) app.start(a("data-start"), Drill.next(a("data-start"), ""));
+    else if (a("data-go")) app.go("#n=" + a("data-go"));
     else if (a("data-tw")) TreeScreen.toggle(a("data-tw"));
     else if (a("data-und") != null) { Store.setRec(nodeId, "und", +a("data-und")); app.render(); }
     else if (a("data-tpl")) { sel.tpl = a("data-tpl"); sel.text = selText(); app.render(); }
@@ -824,7 +904,7 @@ window.NodeScreen = (function () {
     else if (t.id === "q") sel.text = t.value;
   }
   function change(t) { if (t.id === "exsel") { sel.exit = t.value; refill(); } }
-  return { init: init, enter: enter, id: function () { return nodeId; }, html: html, click: click, input: input, change: change };
+  return { init: init, enter: enter, id: function () { return nodeId; }, html: html, dock: dock, click: click, input: input, change: change };
 })();
 </script>
 <!-- /part:NodeScreen -->
@@ -912,8 +992,8 @@ window.DataScreen = (function () {
 /* アプリ本体: 部品をつないで、どの画面を出すかを決めるだけ */
 (function () {
   "use strict";
-  var VER = "202612251658";
-  var tab = "tree";
+  var VER = "202612251659";
+  var tab = "tree", runScope = "";
   function $(id) { return document.getElementById(id); }
   function screen() { return tab === "tpl" ? TplScreen : tab === "data" ? DataScreen : NodeScreen.id() ? NodeScreen : TreeScreen; }
   function render() {
@@ -934,6 +1014,9 @@ window.DataScreen = (function () {
     render(); window.scrollTo(0, 0);
   }
   function go(hash) { if (location.hash === hash || (!hash && !location.hash)) route(); else location.hash = hash; }
+  /* 出題を始める(範囲を覚える) / 次の問題へ(戻るボタンで始めた画面に戻れるように、履歴は置き換える) */
+  function start(scopeId, id) { runScope = scopeId; go("#n=" + id); }
+  function next(id) { history.replaceState(history.state, "", "#n=" + id); route(); }
 
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) return;
@@ -948,7 +1031,7 @@ window.DataScreen = (function () {
   window.addEventListener("hashchange", route);
   Btn.decorate();
   Store.init({ ids: Units.ids, onSave: function (ok) { Ui.show($("banner"), !ok); } });
-  [TreeScreen, NodeScreen, TplScreen, DataScreen].forEach(function (s) { s.init({ render: render, go: go }); });
+  [TreeScreen, NodeScreen, TplScreen, DataScreen].forEach(function (s) { s.init({ render: render, go: go, start: start, next: next, scope: function () { return runScope; } }); });
   Ui.show($("banner"), !Store.ok());
   route(); GAuth.preload();
   if ("serviceWorker" in navigator && !GAuth.native()) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }

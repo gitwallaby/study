@@ -1,7 +1,7 @@
 {
   "name": "study",
   "short_name": "study",
-  "description": "単元から出題パターンと出口をたどる勉強アプリ(版 202612251658)",
+  "description": "単元から出題パターンと出口をたどる勉強アプリ(版 202612251659)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
