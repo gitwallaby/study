@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>study 版 202612251659</title>
+<title>study 版 202612251700</title>
 <script>
 /* 最初の描画の前に、明るい配色か暗い配色かを決める(ちらつき防止) */
 (function () { var t = null; try { t = localStorage.getItem("study_theme"); } catch (e) {}
@@ -61,7 +61,7 @@ nav.bot .ic{width:var(--f3);height:var(--f3)}
 <body>
 <div id="app">
 <header class="top">
-  <h1>study<span class="ver">版 202612251659</span></h1>
+  <h1>study<span class="ver">版 202612251700</span></h1>
   <button class="icbtn" id="hsync" type="button" aria-label="ドライブと同期" data-ico="cloud"></button>
 </header>
 <div class="banner u-hide" id="banner">この端末では保存できません</div>
@@ -385,13 +385,13 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:Units v202612251325 needs:(なし) -->
+<!-- part:Units v202612251651 needs:(なし) -->
 <script>
 /* Units: 単元の木と出口(中身のデータと、たどり方だけ。画面も保存も知らない)。
-   Units.tree = 木の根 / Units.exits = 出口の配列 / Units.guide = 学習指導要領のURL / Units.ids = 全部の箱の id
+   Units.roots = 科目ごとの木の根 / Units.exits = 出口の配列 / Units.guide = 学習指導要領のURL / Units.ids = 全部の箱の id
    Units.get(id) = 箱(無ければ null) / Units.chain(箱) = 上の箱の配列 / Units.parentPath(箱) = 「数学A > …」
    Units.exitsOf(箱) = その箱につながる出口(箱そのもの・上の箱・下の箱のどれかが出口の行き先なら出す)
-   ref がある箱は学習指導要領(平成30年告示)の数学A の項目で確かめたもの。
+   ref がある箱は学習指導要領(平成30年告示)の数学A・B・C の項目で確かめたもの。
    ref が無い下の段(出題パターン)は案で、画面に「未確認」の印が出る。
    id は記録の保存先なので、あとから変えない */
 window.Units = (function () {
@@ -410,12 +410,31 @@ window.Units = (function () {
       ] }
     ] }
   ] };
+  var TREE_B = { id: "b", name: "数学B", ref: "科目", kids: [
+    { id: "b2", name: "統計的な推測", ref: "内容(2)", kids: [
+      { id: "st1", name: "確率変数と確率分布", ref: "ア(イ)", kids: [P("p21", "確率分布から期待値・分散"), P("p22", "aX+b の期待値と分散"), P("p23", "確率変数の和と積(独立)")] },
+      { id: "st2", name: "二項分布と正規分布", ref: "ア(ウ)", kids: [P("p24", "二項分布の平均と分散"), P("p25", "正規分布と標準化"), P("p26", "二項分布の正規近似")] },
+      { id: "st3", name: "標本調査の考え方", ref: "ア(ア)", kids: [P("p27", "母集団と標本の抜き出し方"), P("p28", "標本平均の分布")] },
+      { id: "st4", name: "区間推定と仮説検定", ref: "ア(エ)", kids: [P("p29", "母平均の推定(信頼区間)"), P("p30", "母比率の推定"), P("p31", "仮説検定(両側・片側)")] }
+    ] }
+  ] };
+  var TREE_C = { id: "c", name: "数学C", ref: "科目", kids: [
+    { id: "c1", name: "ベクトル", ref: "内容(1)", kids: [
+      { id: "vec1", name: "平面上のベクトル", ref: "ア(ア)", kids: [P("p41", "和・差・実数倍と分解"), P("p42", "成分・大きさ・平行"), P("p43", "位置ベクトル(内分・外分・重心)"), P("p44", "一直線上の点と交点"), P("p45", "直線と円のベクトル方程式"), P("p46", "終点の存在範囲")] },
+      { id: "vec2", name: "ベクトルの内積", ref: "ア(イ)", kids: [P("p47", "内積となす角"), P("p48", "垂直の条件"), P("p49", "大きさの最小・最大"), P("p50", "三角形の面積")] },
+      { id: "vec3", name: "空間座標とベクトル", ref: "ア(ウ)", kids: [P("p51", "空間の座標と成分"), P("p52", "同じ平面上にある条件"), P("p53", "直線・平面との交点と垂線"), P("p54", "球面の方程式")] }
+    ] }
+  ] };
+  var ROOTS = [TREE, TREE_B, TREE_C];
   var EXITS = [
     { id: "x1", name: "迷惑メール・検査の判定(条件付き確率)", links: ["prb3"] },
-    { id: "x3", name: "パスワードの強さ(場合の数)", links: ["cnt1", "cnt2"] }
+    { id: "x3", name: "パスワードの強さ(場合の数)", links: ["cnt1", "cnt2"] },
+    { id: "x4", name: "世論調査の誤差・効果の判定(推定と検定)", links: ["st4"] },
+    { id: "x5", name: "3D・ゲームの向きと明るさ(ベクトル)", links: ["c1"] }
   ];
   var NODES = {}, IDS = [];
-  (function walk(n, parent) { n.parent = parent; n.kids = n.kids || []; NODES[n.id] = n; IDS.push(n.id); n.kids.forEach(function (k) { walk(k, n); }); })(TREE, null);
+  (function walk(n, parent) { n.parent = parent; n.kids = n.kids || []; NODES[n.id] = n; IDS.push(n.id); n.kids.forEach(function (k) { walk(k, n); }); })({ id: "", kids: ROOTS }, null);
+  delete NODES[""]; IDS.splice(IDS.indexOf(""), 1); ROOTS.forEach(function (r) { r.parent = null; });
   EXITS.forEach(function (x) { x.exit = true; x.kids = []; x.parent = null; NODES[x.id] = x; IDS.push(x.id); });
   function get(id) { return NODES[id] || null; }
   function chain(n) { var a = []; for (var p = n.parent; p; p = p.parent) a.unshift(p); return a; }
@@ -425,7 +444,7 @@ window.Units = (function () {
     var line = chain(n).concat([n]).map(function (p) { return p.id; });
     return EXITS.filter(function (x) { return x.links.some(function (l) { return line.indexOf(l) >= 0 || under(n, l); }); });
   }
-  return { tree: TREE, roots: [TREE], exits: EXITS, guide: GUIDE_URL, ids: IDS, get: get, chain: chain, parentPath: parentPath, exitsOf: exitsOf };
+  return { roots: ROOTS, exits: EXITS, guide: GUIDE_URL, ids: IDS, get: get, chain: chain, parentPath: parentPath, exitsOf: exitsOf };
 })();
 </script>
 <!-- /part:Units -->
@@ -567,7 +586,8 @@ window.Store = (function () {
   function wipe() { S = seed(); DriveSync.stamps(S); snapPrev = DriveSync.snap(S, keys); write(); }
   function merge(x) {
     var r = x && x.data; if (!r || r.app !== "study") return 0;
-    var n = DriveSync.merge(S, r, keys); S = fix(S); return n;
+    var more = Object.keys(r).filter(function (k) { return k.indexOf("n_") === 0 && keys.indexOf(k) < 0; });
+    var n = DriveSync.merge(S, r, keys.concat(more)); S = fix(S); return n;
   }
   function sync() { return DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: envelope, apply: merge }); }
   function synced() { snapPrev = DriveSync.snap(S, keys); write(); setPref(AT_KEY, stamp()); }
@@ -992,7 +1012,7 @@ window.DataScreen = (function () {
 /* アプリ本体: 部品をつないで、どの画面を出すかを決めるだけ */
 (function () {
   "use strict";
-  var VER = "202612251659";
+  var VER = "202612251700";
   var tab = "tree", runScope = "";
   function $(id) { return document.getElementById(id); }
   function screen() { return tab === "tpl" ? TplScreen : tab === "data" ? DataScreen : NodeScreen.id() ? NodeScreen : TreeScreen; }
