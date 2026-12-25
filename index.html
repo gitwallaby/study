@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>study 版 202612251703</title>
+<title>study 版 202612251706</title>
 <script>
 /* 最初の描画の前に、明るい配色か暗い配色かを決める(ちらつき防止) */
 (function () { var t = null; try { t = localStorage.getItem("study_theme"); } catch (e) {}
@@ -44,6 +44,7 @@ h3{font-size:var(--f3);margin:var(--s1) 0 var(--s2);line-height:1.4}
 input[type=text],textarea,select{width:100%;background:var(--bg);border:var(--line-w) solid var(--line);color:var(--txt);border-radius:var(--r1);padding:var(--s2);font:inherit;font-size:var(--f2)}
 textarea{resize:vertical;min-height:calc(var(--tap) * 2);line-height:1.6}
 button{font:inherit;color:inherit;cursor:pointer}
+sub,sup{font-size:var(--f1)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
 .btns3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
 .foot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:var(--wide);z-index:7;background:var(--card);border-top:var(--line-w) solid var(--line);padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
@@ -53,15 +54,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dockrow>.btn.wide{flex:1;min-width:0}
 .dockrow+.dockrow{margin-top:var(--s2)}
 nav.bot{display:grid;grid-template-columns:repeat(3,1fr)}
-nav.bot button{background:none;border:0;min-height:var(--tap);padding:var(--s1) 0;font-size:var(--f1);color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bot button{background:none;border:0;min-height:var(--tap);padding:var(--s1) 0;font-size:var(--f1);color:var(--sub);display:flex;flex-direction:column;align-items:center}
 nav.bot button.on{color:var(--acct);font-weight:700}
 nav.bot .ic{width:var(--f3);height:var(--f3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
 <header class="top">
-  <h1>study<span class="ver">版 202612251703</span></h1>
+  <h1>study<span class="ver">版 202612251706</span></h1>
   <button class="icbtn" id="hsync" type="button" aria-label="ドライブと同期" data-ico="cloud"></button>
 </header>
 <div class="banner u-hide" id="banner">この端末では保存できません</div>
@@ -121,7 +123,7 @@ window.Ui = (function () {
 .btn.sm{width:auto;padding:var(--s1) var(--s2);font-size:var(--f1);border-radius:var(--r1);display:inline-block}
 .btns .btn.sm{width:100%}
 .btn.warn.arm{background:var(--bad);border-color:var(--bad);color:var(--on-mark)}
-.btn.warn.arm::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--on-mark);animation:btn-count 3s linear forwards}
+.btn.warn.arm::after{content:"";position:absolute;left:0;bottom:0;height:var(--s1);width:100%;background:var(--on-mark);animation:btn-count 3s linear forwards}
 @keyframes btn-count{to{width:0}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}.btn.warn.arm::after{animation:none}}
 </style>
@@ -184,6 +186,25 @@ window.Btn = (function () {
 })();
 </script>
 <!-- /part:Btn -->
+<!-- part:Theme v202612251651 needs:(色の変数と :root[data-theme]) -->
+<script>
+/* Theme: 配色(自動・明るい・暗い)。Theme.get() / Theme.set(値) / Theme.apply()。色そのものは先頭の変数で決める */
+window.Theme = (function () {
+  var KEY = "study_theme", mq = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
+  function get() { try { var v = localStorage.getItem(KEY); return v === "light" || v === "dark" ? v : "auto"; } catch (e) { return "auto"; } }
+  function apply() {
+    var v = get(), light = v === "light" || (v === "auto" && !!mq && mq.matches), root = document.documentElement;
+    root.setAttribute("data-theme", light ? "light" : "dark");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+    /* アプリ版では、時計や電池の印の色も合わせる */
+    try { var c = window.Capacitor; if (c && c.isNativePlatform && c.isNativePlatform() && c.Plugins.SystemBars) c.Plugins.SystemBars.setStyle({ style: light ? "LIGHT" : "DARK" }); } catch (e) {}
+  }
+  function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} apply(); }
+  if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+  return { get: get, set: set, apply: apply };
+})();
+</script>
+<!-- /part:Theme -->
 <!-- part:GAuth v202612241813 needs:(なし) -->
 <script>
 /* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
@@ -652,7 +673,7 @@ window.Opener = (function () {
     var p = notice(copy(text)), url = AIS.filter(function (x) { return x[0] === key; })[0][2];
     if (GAuth.native()) p.then(function () { open(url); }, function () {}); else open(url);
   }
-  function buttons() { return AIS.map(function (a) { return Btn.html(a[1], { size: "sm", icon: "ext", attr: 'type="button" data-ai="' + a[0] + '"' }); }).join(""); }
+  function buttons() { return AIS.map(function (a) { return Btn.html(a[1], { kind: "sub", size: "sm", icon: "ext", attr: 'type="button" data-ai="' + a[0] + '"' }); }).join(""); }
   return { buttons: buttons, preferred: preferred, ask: ask, open: open, copyWithNotice: function (text) { notice(copy(text)); } };
 })();
 </script>
@@ -765,7 +786,7 @@ window.Tree = (function () {
 <!-- /part:Tree -->
 <!-- part:Fig v202612251651 needs:Ui,Btn,Pick -->
 <style>
-.fig svg{display:block;width:100%;height:auto;max-width:360px;margin:0 auto}
+.fig svg{display:block;width:100%;height:auto;max-width:var(--wide);margin:0 auto}
 .fig svg.drag{touch-action:none;cursor:grab}
 .fig line,.fig polyline,.fig polygon,.fig rect,.fig circle:not([data-h]):not(.tap){pointer-events:none}
 .fig text{font-size:var(--f1);fill:var(--txt);text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -1230,7 +1251,7 @@ window.Answer = (function () {
 <!-- /part:Answer -->
 <!-- part:TreeScreen v202612251651 needs:Units,Store,Drill,Tree,Opener,Ui,Btn -->
 <style>
-.btn.resume{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.btn.resume{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .btn.weak{width:auto;flex:none;border-color:var(--warn)}
 .resume small{font-size:var(--f1);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 </style>
@@ -1270,7 +1291,7 @@ window.TreeScreen = (function () {
 <!-- /part:TreeScreen -->
 <!-- part:NodeScreen v202612251651 needs:Units,Store,Drill,Answer,Fig,Prompt,Pick,Tree,TreeScreen,Opener,Ui,Btn -->
 <style>
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:var(--f1);color:var(--sub)}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0;font-size:var(--f1);color:var(--sub)}
 .crumb a{color:var(--acct);text-decoration:none;padding:var(--s1) var(--s1)}
 .prog{display:flex;align-items:center;gap:var(--s2);font-size:var(--f1);color:var(--sub);margin-bottom:var(--s2)}
 </style>
@@ -1380,7 +1401,7 @@ window.TplScreen = (function () {
 })();
 </script>
 <!-- /part:TplScreen -->
-<!-- part:DataScreen v202612251325 needs:Store,GAuth,Files,Toast,Ui,Btn -->
+<!-- part:DataScreen v202612251325 needs:Store,GAuth,Files,Toast,Theme,Pick,Ui,Btn -->
 <style>
 .file{display:none}
 .danger{margin-top:calc(var(--s3) * 3);padding-top:var(--s3);border-top:var(--line-w) dashed var(--bad)}
@@ -1395,10 +1416,11 @@ window.DataScreen = (function () {
     var at = Store.lastSync(), h = "<h2>ドライブ</h2>";
     h += Ui.card((!GAuth.native() && !GAuth.sharedId() ? '<div class="sub">クライアント ID</div><input type="text" id="gcid" class="u-mb10" value="' + Ui.esc(GAuth.ownId()) + '" autocomplete="off">' : "") +
 '<div class="msg" id="sync-msg">' + (at ? "前回 " + fmtAt(at) : "") + "</div>");
-    h += "<h2>バックアップ</h2>" + Ui.card(Btn.html("保存", { icon: "download", attr: 'type="button" data-export="1"' }) +
+    h += "<h2>バックアップ</h2>" + Ui.card(Btn.html("保存", { kind: "sub", icon: "download", attr: 'type="button" data-export="1"' }) +
       Btn.html('読み込む<input type="file" class="file" id="imp" accept=".json,application/json">', { tag: "label", kind: "sub", cls: "u-mt8", icon: "upload" }) +
       (pending ? '<div class="u-mt8 sub">' + Ui.esc(pending.name) + "</div>" + Btn.html("この内容に置き換える", { kind: "warn", cls: "u-mt6", attr: 'type="button" data-apply="1"' }) : "") +
       '<div class="msg" id="data-msg"></div>');
+    h += "<h2>配色</h2>" + Pick.seg([["auto", "自動"], ["light", "明るい"], ["dark", "暗い"]], Theme.get(), "data-theme-pick", "配色");
     return h + '<div class="danger">' + Btn.html("全部消す", { kind: "warn", attr: 'type="button" data-wipe="1"' }) + "</div>";
   }
   function dock() { return '<div class="dockrow">' + Btn.html("同期", { size: "wide", icon: "cloud", attr: 'type="button" data-sync="1"' }) + "</div>"; }
@@ -1413,7 +1435,8 @@ window.DataScreen = (function () {
     });
   }
   function click(a) {
-    if (a("data-sync")) sync();
+    if (a("data-theme-pick")) { Theme.set(a("data-theme-pick")); app.render(); }
+    else if (a("data-sync")) sync();
     else if (a("data-export")) Files.save("study_backup_" + Store.stamp() + ".json", JSON.stringify(Store.envelope())).then(function (w) { Toast.say("data-msg", w ? w + "に保存しました" : "保存しました"); }, function (e) { Toast.say("data-msg", e.message, true); });
     else if (a("data-apply") && pending) { var d = pending.data; pending = null; Store.replace(d); app.render(); Toast.say("data-msg", "読み込みました"); }
     else if (a("data-wipe")) { Store.wipe(); pending = null; app.render(); Toast.show("全部消しました"); }
@@ -1436,7 +1459,7 @@ window.DataScreen = (function () {
 /* アプリ本体: 部品をつないで、どの画面を出すかを決めるだけ */
 (function () {
   "use strict";
-  var VER = "202612251703";
+  var VER = "202612251706";
   var tab = "tree", runScope = "";
   function $(id) { return document.getElementById(id); }
   function screen() { return tab === "tpl" ? TplScreen : tab === "data" ? DataScreen : NodeScreen.id() ? NodeScreen : TreeScreen; }
@@ -1480,7 +1503,16 @@ window.DataScreen = (function () {
   [TreeScreen, NodeScreen, TplScreen, DataScreen].forEach(function (s) { s.init({ render: render, go: go, start: start, next: next, scope: function () { return runScope; } }); });
   Ui.show($("banner"), !Store.ok());
   route(); GAuth.preload();
-  if ("serviceWorker" in navigator && !GAuth.native()) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+  Theme.apply();
+  if ("serviceWorker" in navigator && !GAuth.native()) {
+    try {
+      /* 控えから先に開くので、新しい版が入ったら、次にホームへ戻ったときに読み直して切り替える(同期やファイル選びの途中では読み直さない) */
+      var newer = false;
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", function () { newer = true; });
+      window.addEventListener("hashchange", function () { if (newer && (location.hash === "" || location.hash === "#")) location.reload(); });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+    } catch (e) {}
+  }
 })();
 </script>
 </body>
