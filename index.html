@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>study 版 202612242035</title>
+<title>study 版 202612251325</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -36,46 +36,16 @@ textarea{resize:vertical;min-height:70px;font-size:13px;line-height:1.6}
 button{font:inherit;color:inherit;cursor:pointer}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .btns3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
-.msg.w{color:var(--warn)}
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12px;color:var(--sub)}
-.crumb a{color:var(--acc);text-decoration:none;padding:4px 2px}
-.tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--sub);white-space:nowrap;vertical-align:middle}
-.tag.un{border-color:var(--warn);color:var(--warn)}
-.tree{list-style:none;margin:0;padding:0}
-.tree li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
-.tree li:first-child{border-top:0}
-.tw{width:30px;flex:none;background:none;border:0;color:var(--sub);font-size:12px;padding:0}
-.tw.none{visibility:hidden}
-.nd{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;text-align:left;padding:11px 0;font-size:14px}
-.nd .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.dot{width:10px;height:10px;border-radius:50%;border:1px solid #4a5280;flex:none}
-.dot.u1{background:var(--bad);border-color:var(--bad)}
-.dot.u2{background:var(--warn);border-color:var(--warn)}
-.dot.u3{background:var(--ok);border-color:var(--ok)}
-.seg{display:flex;gap:6px}
-.seg button{flex:1;background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:12px;color:var(--sub)}
-.seg button.on{border-color:var(--acc);color:var(--txt);font-weight:700;background:var(--card2)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;text-align:left}
-.chip.on{border-color:var(--acc);background:#2b3168;font-weight:700}
-.lv{display:flex;align-items:center;gap:8px;margin-top:10px}
-.lv>.sub{white-space:nowrap}
-.lv .seg{flex:1}
 nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 nav.bot button{background:none;border:0;padding:9px 2px 10px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav.bot button.on{color:var(--acc);font-weight:700}
 nav.bot .ic{width:22px;height:22px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
-.toast.w{color:var(--warn)}
-.file{display:none}
-.danger{margin-top:48px;padding-top:16px;border-top:1px dashed var(--bad)}
 </style>
 </head>
 <body>
 <div id="app">
 <header class="top">
-  <h1>study<span class="ver">版 202612242035</span></h1>
+  <h1>study<span class="ver">版 202612251325</span></h1>
   <button class="icbtn" id="hsync" type="button" aria-label="ドライブと同期" data-ico="cloud"></button>
 </header>
 <div class="banner u-hide" id="banner">この端末では保存できません</div>
@@ -395,19 +365,17 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
+<!-- part:Units v202612251325 needs:(なし) -->
 <script>
-(function () {
-  "use strict";
-  var VER = "202612242035";
-  var KEY = "study_data_v1", AT_KEY = "study_sync_at";
-  var SYNC = { folder: "study_sync", file: "study_data.json", backup: "study_data_前回.json", app: "study" };
+/* Units: 単元の木と出口(中身のデータと、たどり方だけ。画面も保存も知らない)。
+   Units.tree = 木の根 / Units.exits = 出口の配列 / Units.guide = 学習指導要領のURL / Units.ids = 全部の箱の id
+   Units.get(id) = 箱(無ければ null) / Units.chain(箱) = 上の箱の配列 / Units.parentPath(箱) = 「数学A > …」
+   Units.exitsOf(箱) = その箱につながる出口(箱そのもの・上の箱・下の箱のどれかが出口の行き先なら出す)
+   ref がある箱は学習指導要領(平成30年告示)の数学A の項目で確かめたもの。
+   ref が無い下の段(出題パターン)は案で、画面に「未確認」の印が出る。
+   id は記録の保存先なので、あとから変えない */
+window.Units = (function () {
   var GUIDE_URL = "https://www.mext.go.jp/content/20260115-mxt_kyoiku02-100002620_04.pdf";
-  var AIS = [["claude", "Claude", "https://claude.ai/new"], ["chatgpt", "ChatGPT", "https://chatgpt.com/"], ["gemini", "Gemini", "https://gemini.google.com/app"]];
-
-  /* ===== 単元の木 =====
-     ref がある箱は学習指導要領(平成30年告示)の数学A の項目で確かめたもの。
-     ref が無い下の段(出題パターン)は案で、画面に「未確認」の印が出る。
-     id は記録の保存先なので、あとから変えない */
   function P(id, name) { return { id: id, name: name, un: true }; }
   var TREE = { id: "a", name: "数学A", ref: "科目", kids: [
     { id: "a2", name: "場合の数と確率", ref: "内容(2)", kids: [
@@ -429,7 +397,25 @@ window.DriveSync = (function () {
   var NODES = {}, IDS = [];
   (function walk(n, parent) { n.parent = parent; n.kids = n.kids || []; NODES[n.id] = n; IDS.push(n.id); n.kids.forEach(function (k) { walk(k, n); }); })(TREE, null);
   EXITS.forEach(function (x) { x.exit = true; x.kids = []; x.parent = null; NODES[x.id] = x; IDS.push(x.id); });
-
+  function get(id) { return NODES[id] || null; }
+  function chain(n) { var a = []; for (var p = n.parent; p; p = p.parent) a.unshift(p); return a; }
+  function parentPath(n) { return n.exit ? "出口" : chain(n).map(function (p) { return p.name; }).join(" > "); }
+  function under(n, id) { return n.id === id || n.kids.some(function (k) { return under(k, id); }); }
+  function exitsOf(n) {
+    var line = chain(n).concat([n]).map(function (p) { return p.id; });
+    return EXITS.filter(function (x) { return x.links.some(function (l) { return line.indexOf(l) >= 0 || under(n, l); }); });
+  }
+  return { tree: TREE, exits: EXITS, guide: GUIDE_URL, ids: IDS, get: get, chain: chain, parentPath: parentPath, exitsOf: exitsOf };
+})();
+</script>
+<!-- /part:Units -->
+<!-- part:Prompt v202612251325 needs:(なし) -->
+<script>
+/* Prompt: AI に渡す文章(最初の定型文と、差し込み)。画面も保存も知らない。
+   Prompt.defaults() = 最初の定型文 [{id,name,text}] の新しい写し
+   Prompt.fill(文, 値) / Prompt.text(定型文の id, 定型文の配列, 値)。"free" は「自分の質問」
+   値 = {name: 箱の名前, path: 上の階層, level: レベル, memo: メモ, exit: 出口の名前} */
+window.Prompt = (function () {
   var TPL0 = [
     ["t1", "教えて", "高校数学の『{親のパス} > {ノード名}』について、高校1年生にも分かるように教えてください。まず全体像を3行で、次に具体例を1つ挙げてください。私のメモ: {メモ}"],
     ["t2", "何に役立つ", "『{ノード名}』は、現実の社会や技術で何に役立っていますか。身近な例を3つ、高校範囲の言葉で説明してください。高校範囲を超える部分には『ここから先は大学』と書いてください。"],
@@ -442,165 +428,140 @@ window.DriveSync = (function () {
     ["t9", "前に学ぶこと", "『{ノード名}』を学ぶ前に分かっておくべき単元は何ですか。足りないときは、どの単元に戻ればよいか教えてください。"]
   ];
   var FREE = "『{親のパス} > {ノード名}』について質問します。";
-  var UND = [[0, "未"], [1, "あいまい"], [2, "分かった"], [3, "解ける"]];
-
-  /* ===== 記録(保存) ===== */
-  function tpl0() { return TPL0.map(function (t) { return { id: t[0], name: t[1], text: t[2] }; }); }
-  function seed() { return { app: "study", days: {}, tpl: tpl0() }; }
-  var SYNC_KEYS = ["tpl", "level"].concat(IDS.map(function (id) { return "n_" + id; }));
+  function defaults() { return TPL0.map(function (t) { return { id: t[0], name: t[1], text: t[2] }; }); }
+  function fill(text, v) {
+    var m = { "ノード名": v.name, "親のパス": v.path, "レベル": String(v.level), "メモ": v.memo, "出口": v.exit };
+    if (!v.path) text = text.split("{親のパス} > ").join("");
+    return text.replace(/\{(ノード名|親のパス|レベル|メモ|出口)\}/g, function (all, k) { return m[k]; });
+  }
+  function text(id, list, v) {
+    if (id === "free") return fill(FREE, v);
+    var t = list.filter(function (x) { return x.id === id; })[0];
+    return t ? fill(t.text, v) : "";
+  }
+  return { defaults: defaults, fill: fill, text: text };
+})();
+</script>
+<!-- /part:Prompt -->
+<!-- part:Store v202612251325 needs:DriveSync,Prompt -->
+<script>
+/* Store: 記録を持つ1か所。端末への保存・直した時刻・ドライブとの混ぜ合わせ・バックアップの形を受け持つ。画面はここの中身を直接書き換えない。
+   Store.init({ids: 箱の id, onSave: function(保存できたか)})
+   箱の記録: Store.rec(id) / Store.setRec(id, 欄, 値)   レベル: Store.level() / Store.setLevel(数)
+   定型文: Store.templates() / addTemplate() / removeTemplate(id) / editTemplate(id, 欄, 値) / resetTemplates()
+   丸ごと: Store.envelope() / parseBackup(文) / replace(中身) / wipe() / sync() / synced() / lastSync()
+   画面の覚え書き: Store.pref(名前) / Store.setPref(名前, 文) / Store.ok() / Store.stamp() = 今の時刻 YYYYMMDDhhmm */
+window.Store = (function () {
+  var KEY = "study_data_v1", AT_KEY = "study_sync_at";
+  var SYNC = { folder: "study_sync", file: "study_data.json", backup: "study_data_前回.json", app: "study" };
+  var S = null, keys = [], snapPrev = null, storeOK = true, onSave = function () {};
+  function seed() { return { app: "study", days: {}, tpl: Prompt.defaults() }; }
   function fix(s) {
     var o = s && typeof s === "object" && !Array.isArray(s) ? s : seed();
     o.app = "study"; if (!o.days || typeof o.days !== "object") o.days = {};
-    if (!Array.isArray(o.tpl)) o.tpl = tpl0();
+    if (!Array.isArray(o.tpl)) o.tpl = Prompt.defaults();
     o.tpl = o.tpl.filter(function (t) { return t && typeof t.id === "string" && typeof t.name === "string" && typeof t.text === "string"; });
     return o;
   }
-  var storeOK = true;
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { storeOK = false; } }
-  function load() { var t = lsGet(KEY); if (!t) return seed(); try { return fix(JSON.parse(t)); } catch (e) { return seed(); } }
-  var S = load(), snapPrev = null;
-  function save() {
-    snapPrev = DriveSync.track(S, SYNC_KEYS, snapPrev);
-    lsSet(KEY, JSON.stringify(S)); Ui.show($("banner"), !storeOK);
+  function pref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function setPref(k, v) { try { localStorage.setItem(k, v); } catch (e) { storeOK = false; } }
+  function write() { setPref(KEY, JSON.stringify(S)); }
+  function save() { snapPrev = DriveSync.track(S, keys, snapPrev); write(); onSave(storeOK); }
+  function init(o) {
+    keys = ["tpl", "level"].concat(o.ids.map(function (id) { return "n_" + id; }));
+    onSave = o.onSave;
+    var t = pref(KEY);
+    if (!t) S = seed(); else try { S = fix(JSON.parse(t)); } catch (e) { S = seed(); }
+    snapPrev = DriveSync.snap(S, keys); DriveSync.stamps(S);
   }
   function rec(id) { return S["n_" + id] || {}; }
   function setRec(id, key, val) { var r = Object.assign({}, rec(id)); r[key] = val; S["n_" + id] = r; save(); }
-
-  /* ===== 画面の状態 ===== */
-  var OPEN_KEY = "study_open", tab = "tree", nodeId = "", sel = { tpl: "", exit: "", text: "" }, pending = null;
-  var open = (function () { try { var a = JSON.parse(lsGet(OPEN_KEY) || "null"); if (a && typeof a === "object") return a; } catch (e) {} return { a: 1, a2: 1, cnt: 1, prb: 1 }; })();
-  function $(id) { return document.getElementById(id); }
-  var toastT = null;
-  function toast(text, warn) {
-    var t = $("toast"); clearTimeout(toastT); t.textContent = text; t.className = "toast" + (warn ? " w" : "");
-    toastT = setTimeout(function () { Ui.show(t, false); }, warn ? 6000 : 2000);
-  }
-
-  /* ===== 単元の一覧 ===== */
-  function tag(n) { return n.un ? ' <span class="tag un">未確認</span>' : ""; }
-  function treeRows(n, depth) {
-    var has = n.kids.length > 0, on = !!open[n.id];
-    var h = '<li style="padding-left:' + (depth * 14) + 'px">' +
-      '<button type="button" class="tw' + (has ? "" : " none") + '" data-tw="' + n.id + '" aria-label="' + (on ? "閉じる" : "開く") + '" aria-expanded="' + on + '">' + (on ? "▼" : "▶") + "</button>" +
-      '<button type="button" class="nd" data-go="' + n.id + '"><span class="nm">' + Ui.esc(n.name) + tag(n) + '</span><span class="dot u' + (rec(n.id).und | 0) + '"></span></button></li>';
-    if (has && on) n.kids.forEach(function (k) { h += treeRows(k, depth + 1); });
-    return h;
-  }
-  function viewTree() {
-    return Ui.card('<ul class="tree">' + treeRows(TREE, 0) + "</ul>") + "<h2>出口</h2>" +
-      Ui.card('<ul class="tree">' + EXITS.map(function (x) {
-        return '<li><button type="button" class="nd" data-go="' + x.id + '"><span class="nm">' + Ui.esc(x.name) + '</span><span class="dot u' + (rec(x.id).und | 0) + '"></span></button></li>';
-      }).join("") + "</ul>") +
-      Btn.html("学習指導要領", { kind: "sub", icon: "ext", attr: 'type="button" data-url="' + GUIDE_URL + '"' });
-  }
-
-  /* ===== 箱の画面 ===== */
-  function chain(n) { var a = []; for (var p = n.parent; p; p = p.parent) a.unshift(p); return a; }
-  function parentPath(n) { return n.exit ? "出口" : chain(n).map(function (p) { return p.name; }).join(" > "); }
-  function under(n, id) { return n.id === id || n.kids.some(function (k) { return under(k, id); }); }
-  /* この箱につながる出口: 箱そのもの・上の箱・下の箱のどれかが出口の行き先なら出す */
-  function exitsOf(n) {
-    var line = chain(n).concat([n]).map(function (p) { return p.id; });
-    return EXITS.filter(function (x) { return x.links.some(function (l) { return line.indexOf(l) >= 0 || under(n, l); }); });
-  }
-  function exitName(n) {
-    if (n.exit) return n.name;
-    var x = NODES[sel.exit]; if (x && x.exit) return x.name;
-    return (exitsOf(n)[0] || EXITS[0]).name;
-  }
-  function fill(text, n) {
-    var path = parentPath(n), m = { "ノード名": n.name, "親のパス": path, "レベル": String(S.level || 2), "メモ": rec(n.id).memo || "なし", "出口": exitName(n) };
-    if (!path) text = text.split("{親のパス} > ").join("");
-    return text.replace(/\{(ノード名|親のパス|レベル|メモ|出口)\}/g, function (all, k) { return m[k]; });
-  }
-  function selText(n) {
-    if (sel.tpl === "free") return fill(FREE, n);
-    var t = S.tpl.filter(function (x) { return x.id === sel.tpl; })[0];
-    return t ? fill(t.text, n) : "";
-  }
-  function goChip(n, extra) { return '<button type="button" class="chip" data-go="' + n.id + '">' + Ui.esc(n.name) + (extra || "") + "</button>"; }
-  function viewNode(n) {
-    var r = rec(n.id), h = '<div class="crumb"><a href="#">単元</a>';
-    if (n.exit) h += "<span>›</span><span>出口</span>";
-    else chain(n).forEach(function (p) { h += '<span>›</span><a href="#n=' + p.id + '">' + Ui.esc(p.name) + "</a>"; });
-    h += "</div><h3>" + Ui.esc(n.name) + "</h3>";
-    h += n.un ? '<div class="u-mb10"><span class="tag un">未確認</span></div>' : n.ref ? '<div class="u-mb10"><span class="tag">指導要領 ' + Ui.esc(n.ref) + "</span></div>" : "";
-    h += '<div class="seg" role="group" aria-label="理解度">' + UND.map(function (u) { return '<button type="button" data-und="' + u[0] + '"' + ((r.und | 0) === u[0] ? ' class="on"' : "") + ">" + u[1] + "</button>"; }).join("") + "</div>";
-    if (n.kids.length) h += '<h2>下の箱</h2><div class="chips">' + n.kids.map(function (k) { return goChip(k, rec(k.id).und ? ' <span class="dot u' + rec(k.id).und + '" style="display:inline-block"></span>' : ""); }).join("") + "</div>";
-    if (n.exit) h += '<h2>使う単元</h2><div class="chips">' + n.links.map(function (l) { return goChip(NODES[l]); }).join("") + "</div>";
-    else { var ex = exitsOf(n); if (ex.length) h += '<h2>出口</h2><div class="chips">' + ex.map(function (x) { return goChip(x); }).join("") + "</div>"; }
-
-    h += '<h2>AI に聞く</h2><div class="chips">' + S.tpl.map(function (t) { return '<button type="button" class="chip' + (sel.tpl === t.id ? " on" : "") + '" data-tpl="' + Ui.esc(t.id) + '">' + Ui.esc(t.name) + "</button>"; }).join("") +
-      '<button type="button" class="chip' + (sel.tpl === "free" ? " on" : "") + '" data-tpl="free">自分の質問</button></div>';
-    var cur = S.tpl.filter(function (x) { return x.id === sel.tpl; })[0];
-    if (cur && cur.text.indexOf("{レベル}") >= 0) h += '<div class="lv"><span class="sub">レベル</span><div class="seg">' + [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-level="' + i + '"' + ((S.level || 2) === i ? ' class="on"' : "") + ">" + i + "</button>"; }).join("") + "</div></div>";
-    if (cur && cur.text.indexOf("{出口}") >= 0 && !n.exit) h += '<div class="lv"><span class="sub">出口</span><select id="exsel">' + Ui.opts(EXITS.map(function (x) { return [x.id, x.name]; }), (NODES[sel.exit] || exitsOf(n)[0] || EXITS[0]).id) + "</select></div>";
-    if (sel.tpl) h += '<textarea id="q" class="u-mt10" rows="6" aria-label="質問文">' + Ui.esc(sel.text) + '</textarea><div class="btns3">' +
-      AIS.map(function (a) { return Btn.html(a[1], { size: "sm", icon: "ext", attr: 'type="button" data-ai="' + a[0] + '"' }); }).join("") + "</div>" +
-      Btn.html("コピー", { kind: "sub", size: "sm", cls: "u-mt8 u-w100", attr: 'type="button" data-copy="1"' });
-    h += '<h2>メモ</h2><textarea id="memo" rows="4" aria-label="メモ">' + Ui.esc(r.memo || "") + "</textarea>";
-    return h;
-  }
-
-  /* ===== 定型文 ===== */
-  function viewTpl() {
-    return Ui.card(S.tpl.map(function (t) {
-      var id = Ui.esc(t.id);
-      return Ui.el('<input type="text" data-tname="' + id + '" value="' + Ui.esc(t.name) + '" aria-label="名前"><textarea class="u-mt6" data-ttext="' + id + '" rows="4" aria-label="本文">' + Ui.esc(t.text) + "</textarea>" +
-        Btn.html("消す", { kind: "warn", size: "sm", cls: "u-mt6", attr: 'type="button" data-tdel="' + id + '"' }));
-    }).join("") || Ui.empty("なし")) +
-      '<div class="btns">' + Btn.html("足す", { kind: "sub", attr: 'type="button" data-tadd="1"' }) + Btn.html("最初の9個に戻す", { kind: "warn", attr: 'type="button" data-treset="1"' }) + "</div>";
-  }
-
-  /* ===== データ ===== */
-  function fmtAt(s) { var m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(s || ""); return m ? +m[2] + "/" + +m[3] + " " + m[4] + ":" + m[5] : ""; }
+  function level() { return S.level || 2; }
+  function setLevel(v) { S.level = v; save(); }
+  function templates() { return S.tpl; }
+  function addTemplate() { S.tpl = S.tpl.concat([{ id: "u" + Date.now().toString(36), name: "新しい定型文", text: "『{ノード名}』" }]); save(); }
+  function removeTemplate(id) { S.tpl = S.tpl.filter(function (t) { return t.id !== id; }); save(); }
+  function editTemplate(id, key, val) { S.tpl = S.tpl.map(function (x) { if (x.id !== id) return x; var y = Object.assign({}, x); y[key] = val; return y; }); save(); }
+  function resetTemplates() { S.tpl = Prompt.defaults(); save(); }
   function stamp() { var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()); }
-  function viewData() {
-    var at = lsGet(AT_KEY), h = "<h2>ドライブ</h2>";
-    h += Ui.card((!GAuth.native() && !GAuth.sharedId() ? '<div class="sub">クライアント ID</div><input type="text" id="gcid" class="u-mb10" value="' + Ui.esc(GAuth.ownId()) + '" autocomplete="off">' : "") +
-      Btn.html("同期", { icon: "cloud", attr: 'type="button" data-sync="1"' }) + '<div class="msg" id="sync-msg">' + (at ? "前回 " + fmtAt(at) : "") + "</div>");
-    h += "<h2>バックアップ</h2>" + Ui.card(Btn.html("保存", { icon: "download", attr: 'type="button" data-export="1"' }) +
-      '<label class="btn sub u-mt8">' + Btn.icon("upload") + '読み込む<input type="file" class="file" id="imp" accept=".json,application/json"></label>' +
-      (pending ? '<div class="u-mt8 sub">' + Ui.esc(pending.name) + "</div>" + Btn.html("この内容に置き換える", { kind: "warn", cls: "u-mt6", attr: 'type="button" data-apply="1"' }) : "") +
-      '<div class="msg" id="data-msg"></div>');
-    h += '<div class="danger">' + Btn.html("全部消す", { kind: "warn", attr: 'type="button" data-wipe="1"' }) + "</div>";
-    return h;
+  function envelope() { return { app: SYNC.app, v: 1, made: new Date().toISOString(), data: JSON.parse(JSON.stringify(S)) }; }
+  function parseBackup(text) {
+    try { var o = JSON.parse(String(text).replace(/^\uFEFF/, "")); if (o && o.app === "study" && o.data && o.data.app === "study") return o.data; } catch (e) {}
+    return null;
   }
-  function say(id, t, w) { var m = $(id); if (!m) return; m.className = "msg" + (w ? " w" : ""); m.textContent = t; }
-
-  function render() {
-    var n = tab === "tree" && nodeId ? NODES[nodeId] : null;
-    $("main").innerHTML = tab === "tpl" ? viewTpl() : tab === "data" ? viewData() : n ? viewNode(n) : viewTree();
-    Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
+  function replace(d) { d.mt = S.mt; S = fix(d); save(); }
+  function wipe() { S = seed(); DriveSync.stamps(S); snapPrev = DriveSync.snap(S, keys); write(); }
+  function merge(x) {
+    var r = x && x.data; if (!r || r.app !== "study") return 0;
+    var n = DriveSync.merge(S, r, keys); S = fix(S); return n;
   }
-  function route() {
-    var m = /^#n=([a-z0-9]+)$/.exec(location.hash), id = m && NODES[m[1]] ? m[1] : "";
-    var t = /^#(tpl|data)$/.exec(location.hash);
-    tab = t ? t[1] : "tree";
-    if (id !== nodeId) { sel = { tpl: "", exit: "", text: "" }; nodeId = id; }
-    render(); window.scrollTo(0, 0);
+  function sync() { return DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: envelope, apply: merge }); }
+  function synced() { snapPrev = DriveSync.snap(S, keys); write(); setPref(AT_KEY, stamp()); }
+  function lastSync() { return pref(AT_KEY); }
+  return { init: init, ok: function () { return storeOK; }, pref: pref, setPref: setPref, rec: rec, setRec: setRec, level: level, setLevel: setLevel,
+    templates: templates, addTemplate: addTemplate, removeTemplate: removeTemplate, editTemplate: editTemplate, resetTemplates: resetTemplates,
+    stamp: stamp, envelope: envelope, parseBackup: parseBackup, replace: replace, wipe: wipe, sync: sync, synced: synced, lastSync: lastSync };
+})();
+</script>
+<!-- /part:Store -->
+<!-- part:Toast v202612251325 needs:Ui -->
+<style>
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
+.toast.w{color:var(--warn)}
+.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.msg.w{color:var(--warn)}
+</style>
+<script>
+/* Toast: お知らせ。Toast.show(文, 注意か) = 下に少しのあいだ出す / Toast.say(欄の id, 文, 注意か) = 画面の中の欄(.msg)に出す */
+window.Toast = (function () {
+  var timer = null;
+  function show(text, warn) {
+    var t = document.getElementById("toast"); clearTimeout(timer); t.textContent = text; t.className = "toast" + (warn ? " w" : "");
+    timer = setTimeout(function () { Ui.show(t, false); }, warn ? 6000 : 2000);
   }
-  function go(hash) { if (location.hash === hash || (!hash && !location.hash)) route(); else location.hash = hash; }
-
-  /* ===== AI を開く・コピー ===== */
+  function say(id, text, warn) { var m = document.getElementById(id); if (!m) return; m.className = "msg" + (warn ? " w" : ""); m.textContent = text; }
+  return { show: show, say: say };
+})();
+</script>
+<!-- /part:Toast -->
+<!-- part:Opener v202612251325 needs:GAuth,Toast,Btn -->
+<style>
+.off-copy{position:fixed;top:0;left:0;opacity:0}
+</style>
+<script>
+/* Opener: 文章をコピーして、外のAIやページを開く。
+   Opener.buttons() = AI のボタン3つ(data-ai) / Opener.ask(AIの名前, 文) = コピーしてそのAIを開く
+   Opener.copyWithNotice(文) = コピーして結果を知らせる / Opener.open(URL) */
+window.Opener = (function () {
+  var AIS = [["claude", "Claude", "https://claude.ai/new"], ["chatgpt", "ChatGPT", "https://chatgpt.com/"], ["gemini", "Gemini", "https://gemini.google.com/app"]];
   function copyNow(text) {
     var t = document.createElement("textarea"), ok = false;
-    t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    t.value = text; t.setAttribute("readonly", ""); t.className = "off-copy";
     document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
     try { ok = document.execCommand("copy"); } catch (e) {}
     t.remove(); return ok;
   }
-  function copyText(text) {
+  function copy(text) {
     if (copyNow(text)) return Promise.resolve();
     return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject(new Error("copy"));
   }
+  function notice(p) { p.then(function () { Toast.show("コピーしました"); }, function () { Toast.show("コピーできませんでした", true); }); return p; }
   /* アプリの中では、同じ画面の行き先を外の住所にすると端末のブラウザやAIのアプリが開く(アプリの画面は残る) */
-  function openUrl(url) { if (GAuth.native()) location.href = url; else window.open(url, "_blank", "noopener"); }
-  function copied(p) { p.then(function () { toast("コピーしました"); }, function () { toast("コピーできませんでした", true); }); }
-
-  /* ===== バックアップ・同期 ===== */
-  function download(name, text) {
+  function open(url) { if (GAuth.native()) location.href = url; else window.open(url, "_blank", "noopener"); }
+  function ask(key, text) {
+    var p = notice(copy(text)), url = AIS.filter(function (x) { return x[0] === key; })[0][2];
+    if (GAuth.native()) p.then(function () { open(url); }, function () {}); else open(url);
+  }
+  function buttons() { return AIS.map(function (a) { return Btn.html(a[1], { size: "sm", icon: "ext", attr: 'type="button" data-ai="' + a[0] + '"' }); }).join(""); }
+  return { buttons: buttons, ask: ask, open: open, copyWithNotice: function (text) { notice(copy(text)); } };
+})();
+</script>
+<!-- /part:Opener -->
+<!-- part:Files v202612251325 needs:GAuth -->
+<script>
+/* Files: ファイルの保存と読み込み。Files.save(名前, 文) = Promise<保存した場所の名前(ブラウザは "")> / Files.read(ファイル, function(中身の文)) */
+window.Files = (function () {
+  function save(name, text) {
     if (GAuth.native()) {
       var f = window.Capacitor.Plugins && window.Capacitor.Plugins.AcFile;
       return f ? f.save({ name: name, text: text, mime: "application/json" }).then(function (r) { return r.where; }) : Promise.reject(new Error("保存の部品がありません"));
@@ -611,81 +572,293 @@ window.DriveSync = (function () {
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     return Promise.resolve("");
   }
-  function syncData() { return { app: SYNC.app, v: 1, made: new Date().toISOString(), data: JSON.parse(JSON.stringify(S)) }; }
-  function syncApply(x) {
-    var r = x && x.data; if (!r || r.app !== "study") return 0;
-    var n = DriveSync.merge(S, r, SYNC_KEYS); S = fix(S); return n;
+  function read(file, done) { var fr = new FileReader(); fr.onload = function () { done(String(fr.result)); }; fr.readAsText(file); }
+  return { save: save, read: read };
+})();
+</script>
+<!-- /part:Files -->
+<!-- part:Pick v202612251325 needs:Ui,Btn -->
+<style>
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:12px;color:var(--sub)}
+.seg button.on{border-color:var(--acc);color:var(--txt);font-weight:700;background:var(--card2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;text-align:left}
+.chip.on{border-color:var(--acc);background:#2b3168;font-weight:700}
+.lv{display:flex;align-items:center;gap:8px;margin-top:10px}
+.lv>.sub{white-space:nowrap}
+.lv .seg{flex:1}
+</style>
+<script>
+/* Pick: 選ぶ部品。
+   Pick.seg([[値,表示]…], 選んでいる値, data の名前, 読み上げ用の名前) = 横並びの切り替え
+   Pick.chips([{key: data の名前, value, html, on}…]) = 丸いボタンの並び
+   Pick.field(見出し, 中身) = 見出しつきの1行 */
+window.Pick = (function () {
+  function button(key, value, html, cls) { return Btn.html(html, { kind: "raw", cls: cls, icon: false, attr: 'type="button" ' + key + '="' + Ui.esc(value) + '"' }); }
+  function seg(list, cur, key, label) {
+    return '<div class="seg"' + (label ? ' role="group" aria-label="' + label + '"' : "") + ">" +
+      list.map(function (x) { return button(key, x[0], x[1], x[0] === cur ? "on" : ""); }).join("") + "</div>";
   }
-  var syncing = false;
-  function doSync() {
+  function chips(list) { return '<div class="chips">' + list.map(function (c) { return button(c.key, c.value, c.html, "chip" + (c.on ? " on" : "")); }).join("") + "</div>"; }
+  function field(label, inner) { return '<div class="lv"><span class="sub">' + label + "</span>" + inner + "</div>"; }
+  return { seg: seg, chips: chips, field: field };
+})();
+</script>
+<!-- /part:Pick -->
+<!-- part:Tree v202612251325 needs:Ui,Btn -->
+<style>
+.tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--sub);white-space:nowrap;vertical-align:middle}
+.tag.un{border-color:var(--warn);color:var(--warn)}
+.tree{list-style:none;margin:0;padding:0}
+.tree li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.tree li:first-child{border-top:0}
+.tw{width:30px;flex:none;background:none;border:0;color:var(--sub);font-size:12px;padding:0}
+.tw.none{visibility:hidden}
+.nd{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;text-align:left;padding:11px 0;font-size:14px}
+.nd .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.dot{width:10px;height:10px;border-radius:50%;border:1px solid #4a5280;flex:none}
+.dot.u1{background:var(--bad);border-color:var(--bad)}
+.dot.u2{background:var(--warn);border-color:var(--warn)}
+.dot.u3{background:var(--ok);border-color:var(--ok)}
+.chip .dot{display:inline-block}
+</style>
+<script>
+/* Tree: 木の一覧と、理解度の丸・印。中身のデータと状態は受け取るだけ。
+   Tree.html(根, {isOpen(id), und(id)}) = 開閉できる木 / Tree.list(箱の配列, und(id)) = 平らな一覧
+   Tree.dot(理解度) / Tree.tag(箱) = 「未確認」の印。data-tw=開閉、data-go=箱を開く */
+window.Tree = (function () {
+  function dot(u) { return '<span class="dot u' + (u | 0) + '"></span>'; }
+  function tag(n) { return n.un ? ' <span class="tag un">未確認</span>' : ""; }
+  function name(n, und) {
+    return Btn.html('<span class="nm">' + Ui.esc(n.name) + tag(n) + "</span>" + dot(und(n.id)), { kind: "raw", cls: "nd", icon: false, attr: 'type="button" data-go="' + n.id + '"' });
+  }
+  function rows(n, depth, o) {
+    var has = n.kids.length > 0, on = o.isOpen(n.id);
+    var h = '<li style="padding-left:' + (depth * 14) + 'px">' +
+      Btn.html(on ? "▼" : "▶", { kind: "raw", cls: "tw" + (has ? "" : " none"), icon: false, attr: 'type="button" data-tw="' + n.id + '" aria-label="' + (on ? "閉じる" : "開く") + '" aria-expanded="' + on + '"' }) +
+      name(n, o.und) + "</li>";
+    if (has && on) n.kids.forEach(function (k) { h += rows(k, depth + 1, o); });
+    return h;
+  }
+  function wrap(h) { return '<ul class="tree">' + h + "</ul>"; }
+  return { html: function (root, o) { return wrap(rows(root, 0, o)); }, list: function (items, und) { return wrap(items.map(function (x) { return "<li>" + name(x, und) + "</li>"; }).join("")); }, dot: dot, tag: tag };
+})();
+</script>
+<!-- /part:Tree -->
+<!-- part:TreeScreen v202612251325 needs:Units,Store,Tree,Opener,Ui,Btn -->
+<script>
+/* TreeScreen: 単元の一覧の画面(開いている箱は覚える)。
+   画面の部品はどれも html() と、必要なら click(押されたボタンの属性を読む関数, ボタン) / input(要素) / change(要素) を持つ */
+window.TreeScreen = (function () {
+  var OPEN_KEY = "study_open", app = null, open = null;
+  function und(id) { return Store.rec(id).und; }
+  function init(a) {
+    app = a;
+    try { var o = JSON.parse(Store.pref(OPEN_KEY) || "null"); if (o && typeof o === "object") open = o; } catch (e) {}
+    if (!open) open = { a: 1, a2: 1, cnt: 1, prb: 1 };
+  }
+  function html() {
+    return Ui.card(Tree.html(Units.tree, { isOpen: function (id) { return !!open[id]; }, und: und })) + "<h2>出口</h2>" +
+      Ui.card(Tree.list(Units.exits, und)) +
+      Btn.html("学習指導要領", { kind: "sub", icon: "ext", attr: 'type="button" data-url="' + Units.guide + '"' });
+  }
+  function click(a) {
+    if (a("data-tw")) { var id = a("data-tw"); if (open[id]) delete open[id]; else open[id] = 1; Store.setPref(OPEN_KEY, JSON.stringify(open)); app.render(); }
+    else if (a("data-go")) app.go("#n=" + a("data-go"));
+    else if (a("data-url")) Opener.open(a("data-url"));
+  }
+  return { init: init, html: html, click: click };
+})();
+</script>
+<!-- /part:TreeScreen -->
+<!-- part:NodeScreen v202612251325 needs:Units,Store,Prompt,Pick,Tree,Opener,Ui,Btn -->
+<style>
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12px;color:var(--sub)}
+.crumb a{color:var(--acc);text-decoration:none;padding:4px 2px}
+</style>
+<script>
+/* NodeScreen: 1つの箱の画面(理解度・下の箱・出口・AIに聞く・メモ)。
+   NodeScreen.enter(id) = 見る箱を変える(選んでいた定型文はそこで忘れる) / NodeScreen.id() = 見ている箱 */
+window.NodeScreen = (function () {
+  var UND = [[0, "未"], [1, "あいまい"], [2, "分かった"], [3, "解ける"]];
+  var app = null, nodeId = "", sel = { tpl: "", exit: "", text: "" };
+  function init(a) { app = a; }
+  function enter(id) { if (id !== nodeId) { sel = { tpl: "", exit: "", text: "" }; nodeId = id; } }
+  function node() { return Units.get(nodeId); }
+  /* いま使う出口: 箱が出口ならその名前。そうでなければ、選んだ出口 → この箱につながる最初の出口 → 最初の出口 */
+  function exitOf(n) { var x = Units.get(sel.exit); return (x && x.exit ? x : Units.exitsOf(n)[0]) || Units.exits[0]; }
+  function selText() {
+    var n = node();
+    return Prompt.text(sel.tpl, Store.templates(), { name: n.name, path: Units.parentPath(n), level: Store.level(), memo: Store.rec(n.id).memo || "なし", exit: n.exit ? n.name : exitOf(n).name });
+  }
+  function goChips(list, extra) { return Pick.chips(list.map(function (k) { return { key: "data-go", value: k.id, html: Ui.esc(k.name) + (extra ? extra(k) : "") }; })); }
+  function crumb(n) {
+    var h = '<div class="crumb"><a href="#">単元</a>';
+    if (n.exit) h += "<span>›</span><span>出口</span>";
+    else Units.chain(n).forEach(function (p) { h += '<span>›</span><a href="#n=' + p.id + '">' + Ui.esc(p.name) + "</a>"; });
+    return h + "</div>";
+  }
+  function links(n) {
+    var h = "";
+    if (n.kids.length) h += "<h2>下の箱</h2>" + goChips(n.kids, function (k) { var u = Store.rec(k.id).und; return u ? " " + Tree.dot(u) : ""; });
+    if (n.exit) h += "<h2>使う単元</h2>" + goChips(n.links.map(Units.get));
+    else { var ex = Units.exitsOf(n); if (ex.length) h += "<h2>出口</h2>" + goChips(ex); }
+    return h;
+  }
+  function askArea(n) {
+    var list = Store.templates().map(function (t) { return { key: "data-tpl", value: t.id, html: Ui.esc(t.name), on: sel.tpl === t.id }; });
+    list.push({ key: "data-tpl", value: "free", html: "自分の質問", on: sel.tpl === "free" });
+    var h = "<h2>AI に聞く</h2>" + Pick.chips(list);
+    var cur = Store.templates().filter(function (x) { return x.id === sel.tpl; })[0];
+    if (cur && cur.text.indexOf("{レベル}") >= 0) h += Pick.field("レベル", Pick.seg([1, 2, 3, 4, 5].map(function (i) { return [i, i]; }), Store.level(), "data-level"));
+    if (cur && cur.text.indexOf("{出口}") >= 0 && !n.exit) h += Pick.field("出口", '<select id="exsel">' + Ui.opts(Units.exits.map(function (x) { return [x.id, x.name]; }), exitOf(n).id) + "</select>");
+    if (sel.tpl) h += '<textarea id="q" class="u-mt10" rows="6" aria-label="質問文">' + Ui.esc(sel.text) + '</textarea><div class="btns3">' + Opener.buttons() + "</div>" +
+      Btn.html("コピー", { kind: "sub", size: "sm", cls: "u-mt8 u-w100", attr: 'type="button" data-copy="1"' });
+    return h;
+  }
+  function html() {
+    var n = node(), r = Store.rec(n.id);
+    var h = crumb(n) + "<h3>" + Ui.esc(n.name) + "</h3>";
+    h += n.un ? '<div class="u-mb10">' + Tree.tag(n).trim() + "</div>" : n.ref ? '<div class="u-mb10"><span class="tag">指導要領 ' + Ui.esc(n.ref) + "</span></div>" : "";
+    h += Pick.seg(UND, r.und | 0, "data-und", "理解度") + links(n) + askArea(n);
+    return h + '<h2>メモ</h2><textarea id="memo" rows="4" aria-label="メモ">' + Ui.esc(r.memo || "") + "</textarea>";
+  }
+  function refill() { sel.text = selText(); document.getElementById("q").value = sel.text; }
+  function click(a) {
+    if (a("data-go")) app.go("#n=" + a("data-go"));
+    else if (a("data-und") != null) { Store.setRec(nodeId, "und", +a("data-und")); app.render(); }
+    else if (a("data-tpl")) { sel.tpl = a("data-tpl"); sel.text = selText(); app.render(); }
+    else if (a("data-level")) { Store.setLevel(+a("data-level")); sel.text = selText(); app.render(); }
+    else if (a("data-ai")) Opener.ask(a("data-ai"), document.getElementById("q").value);
+    else if (a("data-copy")) Opener.copyWithNotice(document.getElementById("q").value);
+  }
+  function input(t) {
+    if (t.id === "memo") {
+      Store.setRec(nodeId, "memo", t.value);
+      if (sel.tpl && sel.tpl !== "free" && document.getElementById("q")) refill();
+    }
+    else if (t.id === "q") sel.text = t.value;
+  }
+  function change(t) { if (t.id === "exsel") { sel.exit = t.value; refill(); } }
+  return { init: init, enter: enter, id: function () { return nodeId; }, html: html, click: click, input: input, change: change };
+})();
+</script>
+<!-- /part:NodeScreen -->
+<!-- part:TplScreen v202612251325 needs:Store,Ui,Btn -->
+<script>
+/* TplScreen: 定型文を直す・足す・消す・最初の9個に戻す画面 */
+window.TplScreen = (function () {
+  var app = null;
+  function item(t) {
+    var id = Ui.esc(t.id);
+    return Ui.el('<input type="text" data-tname="' + id + '" value="' + Ui.esc(t.name) + '" aria-label="名前"><textarea class="u-mt6" data-ttext="' + id + '" rows="4" aria-label="本文">' + Ui.esc(t.text) + "</textarea>" +
+      Btn.html("消す", { kind: "warn", size: "sm", cls: "u-mt6", attr: 'type="button" data-tdel="' + id + '"' }));
+  }
+  function html() {
+    return Ui.card(Store.templates().map(item).join("") || Ui.empty("なし")) +
+      Ui.btns(Btn.html("足す", { kind: "sub", attr: 'type="button" data-tadd="1"' }) + Btn.html("最初の9個に戻す", { kind: "warn", attr: 'type="button" data-treset="1"' }));
+  }
+  function click(a) {
+    if (a("data-tadd")) { Store.addTemplate(); app.render(); }
+    else if (a("data-tdel")) { Store.removeTemplate(a("data-tdel")); app.render(); }
+    else if (a("data-treset")) { Store.resetTemplates(); app.render(); }
+  }
+  function input(t) {
+    var key = t.hasAttribute("data-tname") ? "name" : t.hasAttribute("data-ttext") ? "text" : "";
+    if (key) Store.editTemplate(t.getAttribute(key === "name" ? "data-tname" : "data-ttext"), key, t.value);
+  }
+  return { init: function (a) { app = a; }, html: html, click: click, input: input };
+})();
+</script>
+<!-- /part:TplScreen -->
+<!-- part:DataScreen v202612251325 needs:Store,GAuth,Files,Toast,Ui,Btn -->
+<style>
+.file{display:none}
+.danger{margin-top:48px;padding-top:16px;border-top:1px dashed var(--bad)}
+</style>
+<script>
+/* DataScreen: ドライブと同期・バックアップ・全部消す。
+   DataScreen.sync() は右上の雲のボタンからも呼ぶ / DataScreen.leave() = 読み込み待ちのファイルを忘れる */
+window.DataScreen = (function () {
+  var app = null, pending = null, syncing = false;
+  function fmtAt(s) { var m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(s || ""); return m ? +m[2] + "/" + +m[3] + " " + m[4] + ":" + m[5] : ""; }
+  function html() {
+    var at = Store.lastSync(), h = "<h2>ドライブ</h2>";
+    h += Ui.card((!GAuth.native() && !GAuth.sharedId() ? '<div class="sub">クライアント ID</div><input type="text" id="gcid" class="u-mb10" value="' + Ui.esc(GAuth.ownId()) + '" autocomplete="off">' : "") +
+      Btn.html("同期", { icon: "cloud", attr: 'type="button" data-sync="1"' }) + '<div class="msg" id="sync-msg">' + (at ? "前回 " + fmtAt(at) : "") + "</div>");
+    h += "<h2>バックアップ</h2>" + Ui.card(Btn.html("保存", { icon: "download", attr: 'type="button" data-export="1"' }) +
+      Btn.html('読み込む<input type="file" class="file" id="imp" accept=".json,application/json">', { tag: "label", kind: "sub", cls: "u-mt8", icon: "upload" }) +
+      (pending ? '<div class="u-mt8 sub">' + Ui.esc(pending.name) + "</div>" + Btn.html("この内容に置き換える", { kind: "warn", cls: "u-mt6", attr: 'type="button" data-apply="1"' }) : "") +
+      '<div class="msg" id="data-msg"></div>');
+    return h + '<div class="danger">' + Btn.html("全部消す", { kind: "warn", attr: 'type="button" data-wipe="1"' }) + "</div>";
+  }
+  function sync() {
     if (syncing) return;
-    if (!GAuth.ok()) { go("#data"); setTimeout(function () { say("sync-msg", "クライアント ID がありません", true); }, 0); return; }
-    syncing = true; toast("同期中");
-    DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: syncData, apply: syncApply }).then(function () {
-      syncing = false; snapPrev = DriveSync.snap(S, SYNC_KEYS); lsSet(KEY, JSON.stringify(S)); lsSet(AT_KEY, stamp());
-      render(); toast("同期しました");
+    if (!GAuth.ok()) { app.go("#data"); setTimeout(function () { Toast.say("sync-msg", "クライアント ID がありません", true); }, 0); return; }
+    syncing = true; Toast.show("同期中");
+    Store.sync().then(function () {
+      syncing = false; Store.synced(); app.render(); Toast.show("同期しました");
     }, function (e) {
-      syncing = false; var m = (e && e.message) || "同期できませんでした"; say("sync-msg", m, true); toast(m, true);
+      syncing = false; var m = (e && e.message) || "同期できませんでした"; Toast.say("sync-msg", m, true); Toast.show(m, true);
     });
   }
+  function click(a) {
+    if (a("data-sync")) sync();
+    else if (a("data-export")) Files.save("study_backup_" + Store.stamp() + ".json", JSON.stringify(Store.envelope())).then(function (w) { Toast.say("data-msg", w ? w + "に保存しました" : "保存しました"); }, function (e) { Toast.say("data-msg", e.message, true); });
+    else if (a("data-apply") && pending) { var d = pending.data; pending = null; Store.replace(d); app.render(); Toast.say("data-msg", "読み込みました"); }
+    else if (a("data-wipe")) { Store.wipe(); pending = null; app.render(); Toast.show("全部消しました"); }
+  }
+  function input(t) { if (t.id === "gcid") GAuth.setClientId(t.value.trim()); }
+  function change(t) {
+    if (t.id !== "imp" || !t.files || !t.files[0]) return;
+    var f = t.files[0];
+    Files.read(f, function (text) {
+      var d = Store.parseBackup(text);
+      pending = d ? { name: f.name, data: d } : null; app.render();
+      if (!d) Toast.say("data-msg", "study のバックアップではありません", true);
+    });
+  }
+  return { init: function (a) { app = a; }, html: html, click: click, input: input, change: change, sync: sync, leave: function () { pending = null; } };
+})();
+</script>
+<!-- /part:DataScreen -->
+<script>
+/* アプリ本体: 部品をつないで、どの画面を出すかを決めるだけ */
+(function () {
+  "use strict";
+  var VER = "202612251325";
+  var tab = "tree";
+  function $(id) { return document.getElementById(id); }
+  function screen() { return tab === "tpl" ? TplScreen : tab === "data" ? DataScreen : NodeScreen.id() ? NodeScreen : TreeScreen; }
+  function render() {
+    $("main").innerHTML = screen().html();
+    Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
+  }
+  function route() {
+    var m = /^#n=([a-z0-9]+)$/.exec(location.hash), id = m && Units.get(m[1]) ? m[1] : "";
+    var t = /^#(tpl|data)$/.exec(location.hash);
+    tab = t ? t[1] : "tree";
+    NodeScreen.enter(id);
+    render(); window.scrollTo(0, 0);
+  }
+  function go(hash) { if (location.hash === hash || (!hash && !location.hash)) route(); else location.hash = hash; }
 
-  /* ===== 押されたとき ===== */
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) return;
     function a(n) { return b.getAttribute(n); }
-    var n = NODES[nodeId];
-    if (a("data-tab")) { pending = null; go(a("data-tab") === "tree" ? "" : "#" + a("data-tab")); }
-    else if (a("data-tw")) { var id = a("data-tw"); if (open[id]) delete open[id]; else open[id] = 1; lsSet(OPEN_KEY, JSON.stringify(open)); render(); }
-    else if (a("data-go")) go("#n=" + a("data-go"));
-    else if (a("data-und") != null) { setRec(nodeId, "und", +a("data-und")); render(); }
-    else if (a("data-tpl")) { sel.tpl = a("data-tpl"); sel.text = selText(n); render(); }
-    else if (a("data-level")) { S.level = +a("data-level"); save(); sel.text = selText(n); render(); }
-    else if (a("data-ai")) {
-      var p = copyText($("q").value), url = AIS.filter(function (x) { return x[0] === a("data-ai"); })[0][2];
-      copied(p);
-      if (GAuth.native()) p.then(function () { openUrl(url); }, function () {}); else openUrl(url);
-    }
-    else if (a("data-copy")) copied(copyText($("q").value));
-    else if (a("data-url")) openUrl(a("data-url"));
-    else if (b.id === "hsync" || a("data-sync")) doSync();
-    else if (a("data-tadd")) { S.tpl = S.tpl.concat([{ id: "u" + Date.now().toString(36), name: "新しい定型文", text: "『{ノード名}』" }]); save(); render(); }
-    else if (a("data-tdel")) { S.tpl = S.tpl.filter(function (t) { return t.id !== a("data-tdel"); }); save(); render(); }
-    else if (a("data-treset")) { S.tpl = tpl0(); save(); render(); }
-    else if (a("data-export")) download("study_backup_" + stamp() + ".json", JSON.stringify(syncData())).then(function (w) { say("data-msg", w ? w + "に保存しました" : "保存しました"); }, function (e) { say("data-msg", e.message, true); });
-    else if (a("data-apply") && pending) { var d = pending.data; pending = null; d.mt = S.mt; S = fix(d); save(); render(); say("data-msg", "読み込みました"); }
-    else if (a("data-wipe")) { S = seed(); DriveSync.stamps(S); snapPrev = DriveSync.snap(S, SYNC_KEYS); lsSet(KEY, JSON.stringify(S)); pending = null; render(); toast("全部消しました"); }
+    if (a("data-tab")) { DataScreen.leave(); go(a("data-tab") === "tree" ? "" : "#" + a("data-tab")); }
+    else if (b.id === "hsync") DataScreen.sync();
+    else screen().click(a, b);
   });
-  document.addEventListener("input", function (ev) {
-    var t = ev.target;
-    if (t.id === "memo") {
-      setRec(nodeId, "memo", t.value);
-      if (sel.tpl && sel.tpl !== "free" && $("q")) { sel.text = selText(NODES[nodeId]); $("q").value = sel.text; }
-    }
-    else if (t.id === "q") sel.text = t.value;
-    else if (t.id === "gcid") GAuth.setClientId(t.value.trim());
-    else if (t.hasAttribute("data-tname") || t.hasAttribute("data-ttext")) {
-      var key = t.hasAttribute("data-tname") ? "name" : "text", id = t.getAttribute(key === "name" ? "data-tname" : "data-ttext");
-      S.tpl = S.tpl.map(function (x) { if (x.id !== id) return x; var y = Object.assign({}, x); y[key] = t.value; return y; }); save();
-    }
-  });
-  document.addEventListener("change", function (ev) {
-    var t = ev.target;
-    if (t.id === "exsel") { sel.exit = t.value; sel.text = selText(NODES[nodeId]); $("q").value = sel.text; }
-    else if (t.id === "imp" && t.files && t.files[0]) {
-      var f = t.files[0], fr = new FileReader();
-      fr.onload = function () {
-        var d = null; try { var o = JSON.parse(String(fr.result).replace(/^\uFEFF/, "")); if (o && o.app === "study" && o.data && o.data.app === "study") d = o.data; } catch (e) {}
-        pending = d ? { name: f.name, data: d } : null; render();
-        if (!d) say("data-msg", "study のバックアップではありません", true);
-      };
-      fr.readAsText(f);
-    }
-  });
+  document.addEventListener("input", function (ev) { var s = screen(); if (s.input) s.input(ev.target); });
+  document.addEventListener("change", function (ev) { var s = screen(); if (s.change) s.change(ev.target); });
 
   window.addEventListener("hashchange", route);
   Btn.decorate();
-  snapPrev = DriveSync.snap(S, SYNC_KEYS); DriveSync.stamps(S);
-  Ui.show($("banner"), !storeOK);
+  Store.init({ ids: Units.ids, onSave: function (ok) { Ui.show($("banner"), !ok); } });
+  [TreeScreen, NodeScreen, TplScreen, DataScreen].forEach(function (s) { s.init({ render: render, go: go }); });
+  Ui.show($("banner"), !Store.ok());
   route(); GAuth.preload();
   if ("serviceWorker" in navigator && !GAuth.native()) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
 })();
