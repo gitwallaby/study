@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>study 版 202612251706</title>
+<title>study 版 202612252228</title>
 <script>
 /* 最初の描画の前に、明るい配色か暗い配色かを決める(ちらつき防止) */
 (function () { var t = null; try { t = localStorage.getItem("study_theme"); } catch (e) {}
@@ -53,7 +53,7 @@ sub,sup{font-size:var(--f1)}
 .dockrow{display:flex;gap:var(--s2);align-items:stretch}
 .dockrow>.btn.wide{flex:1;min-width:0}
 .dockrow+.dockrow{margin-top:var(--s2)}
-nav.bot{display:grid;grid-template-columns:repeat(3,1fr)}
+nav.bot{display:grid;grid-template-columns:repeat(4,1fr)}
 nav.bot button{background:none;border:0;min-height:var(--tap);padding:var(--s1) 0;font-size:var(--f1);color:var(--sub);display:flex;flex-direction:column;align-items:center}
 nav.bot button.on{color:var(--acct);font-weight:700}
 nav.bot .ic{width:var(--f3);height:var(--f3)}
@@ -63,7 +63,7 @@ nav.bot .ic{width:var(--f3);height:var(--f3)}
 <body>
 <div id="app">
 <header class="top">
-  <h1>study<span class="ver">版 202612251706</span></h1>
+  <h1>study<span class="ver">版 202612252228</span></h1>
   <button class="icbtn" id="hsync" type="button" aria-label="ドライブと同期" data-ico="cloud"></button>
 </header>
 <div class="banner u-hide" id="banner">この端末では保存できません</div>
@@ -72,7 +72,8 @@ nav.bot .ic{width:var(--f3);height:var(--f3)}
 <div class="foot" id="foot">
 <div class="dock" id="dock"></div>
 <nav class="bot">
-  <button type="button" data-tab="tree" data-ico="flow">単元</button>
+  <button type="button" data-tab="tree" data-ico="home">ホーム</button>
+  <button type="button" data-tab="map" data-ico="flow">全体像</button>
   <button type="button" data-tab="tpl" data-ico="list">定型文</button>
   <button type="button" data-tab="data" data-ico="data">データ</button>
 </nav>
@@ -406,70 +407,67 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:Units v202612251651 needs:(なし) -->
+<!-- part:Units v202612252228 needs:(なし) -->
 <script>
-/* Units: 単元の木と出口(中身のデータと、たどり方だけ。画面も保存も知らない)。
-   Units.roots = 科目ごとの木の根 / Units.exits = 出口の配列 / Units.guide = 学習指導要領のURL / Units.ids = 全部の箱の id
+/* Units: 教科 → 分野 → 単元 → 出題パターン の木と使いどころ(中身のデータと、たどり方だけ。画面も保存も知らない)。
+   Units.roots = 教科の配列 / Units.fields = 分野の配列 / Units.uses = 使いどころの配列 / Units.guide = 学習指導要領のURL / Units.ids = 記録を持つ箱の id
    Units.get(id) = 箱(無ければ null) / Units.chain(箱) = 上の箱の配列 / Units.parentPath(箱) = 「数学A > …」
-   Units.exitsOf(箱) = その箱につながる出口(箱そのもの・上の箱・下の箱のどれかが出口の行き先なら出す)
-   ref がある箱は学習指導要領(平成30年告示)の数学A・B・C の項目で確かめたもの。
-   ref が無い下の段(出題パターン)は案で、画面に「未確認」の印が出る。
-   id は記録の保存先なので、あとから変えない */
+   Units.usesOf(箱) = その箱につながる使いどころ
+   箱の use = 出題パターンの使いどころ(1行)。ref がある箱は学習指導要領(平成30年告示)の項目で確かめたもの。
+   un の付く出題パターンと、分野・単元の分け方は案。id は記録の保存先なので、あとから変えない(RETIRED は前の版の箱) */
 window.Units = (function () {
   var GUIDE_URL = "https://www.mext.go.jp/content/20260115-mxt_kyoiku02-100002620_04.pdf";
-  function P(id, name) { return { id: id, name: name, un: true }; }
-  var TREE = { id: "a", name: "数学A", ref: "科目", kids: [
-    { id: "a2", name: "場合の数と確率", ref: "内容(2)", kids: [
-      { id: "cnt", name: "場合の数", ref: "項目", kids: [
-        { id: "cnt1", name: "数え上げの原則", ref: "ア(ア)", kids: [P("p01", "樹形図・辞書式に数える"), P("p02", "和の法則と積の法則の使い分け"), P("p03", "約数の個数と総和")] },
-        { id: "cnt2", name: "順列・組合せ", ref: "ア(イ)", kids: [P("p04", "順列(並べる)"), P("p05", "円順列・じゅず順列"), P("p06", "重複順列"), P("p07", "組合せ(選ぶ)"), P("p08", "組分け"), P("p09", "同じものを含む順列"), P("p10", "最短経路")] }
-      ] },
-      { id: "prb", name: "確率", ref: "項目", kids: [
-        { id: "prb1", name: "確率とその基本的な法則・期待値", ref: "ア(ウ)", kids: [P("p11", "数えて確率を求める"), P("p12", "和事象と排反"), P("p13", "余事象(少なくとも)"), P("p14", "期待値")] },
-        { id: "prb2", name: "独立な試行と確率", ref: "ア(エ)", kids: [P("p15", "独立な試行の積"), P("p16", "反復試行"), P("p17", "反復試行と点の移動")] },
-        { id: "prb3", name: "条件付き確率", ref: "ア(オ)", kids: [P("p18", "条件付き確率を求める"), P("p19", "乗法定理(くじ引き)"), P("p20", "原因の確率")] }
-      ] }
+  function P(id, name, use) { return { id: id, name: name, use: use, un: true }; }
+  var TREE = { id: "m", name: "数学", ref: "教科", kids: [
+    { id: "cnt", name: "場合の数", tag: "数A", course: "数学A", ref: "内容(2)「場合の数と確率」", kids: [
+      { id: "cnt1", name: "数え上げの原則", ref: "ア(ア)", kids: [P("p01", "樹形図・辞書式に数える", "旅行の行き先や献立の組み合わせを、もれなく洗い出す"), P("p02", "和の法則と積の法則の使い分け", "服の組み合わせや料理のセットが何通りあるかを数える"), P("p03", "約数の個数と総和", "長方形にきれいに並べ分ける方法を数える")] },
+      { id: "cnt2", name: "順列", ref: "ア(イ)", kids: [P("p04", "順列(並べる)", "リレーの走順や発表の順番を決める"), P("p05", "円順列・じゅず順列", "丸いテーブルの席順、ビーズの腕輪の並べ方"), P("p06", "重複順列", "暗証番号やパスワードの総数"), P("p09", "同じものを含む順列", "同じ色の旗や玉を並べた合図の種類")] },
+      { id: "cnt3", name: "組合せ", ref: "ア(イ)", kids: [P("p07", "組合せ(選ぶ)", "代表選びやくじの当たり方の数"), P("p08", "組分け", "班分け・チーム分けの方法"), P("p10", "最短経路", "地図アプリの道順の数、配線の通し方")] }
+    ] },
+    { id: "prb", name: "確率", tag: "数A", course: "数学A", ref: "内容(2)「場合の数と確率」", kids: [
+      { id: "prb1", name: "確率の基本と期待値", ref: "ア(ウ)", kids: [P("p11", "数えて確率を求める", "ゲームやくじの当たりやすさを見積もる"), P("p12", "和事象と排反", "「どれかが起きる」危険をまとめて見積もる"), P("p13", "余事象(少なくとも)", "不具合が1つでも起きる確率、誕生日の一致"), P("p14", "期待値", "保険料や宝くじが得か損かの判断")] },
+      { id: "prb2", name: "独立な試行と反復試行", ref: "ア(エ)", kids: [P("p15", "独立な試行の積", "別々の機械が同時に止まる確率"), P("p16", "反復試行", "何試合か勝負するときの勝ち越しやすさ"), P("p17", "反復試行と点の移動", "ランダムに動く値(株価など)の考え方の入口")] },
+      { id: "prb3", name: "条件付き確率", ref: "ア(オ)", kids: [P("p18", "条件付き確率を求める", "天気や購買データの「こういうとき、どのくらい」"), P("p19", "乗法定理(くじ引き)", "くじを引く順番が公平かを確かめる"), P("p20", "原因の確率", "迷惑メールや病気の検査の判定")] }
+    ] },
+    { id: "b2", name: "統計", tag: "数B", course: "数学B", ref: "内容(2)「統計的な推測」", kids: [
+      { id: "st1", name: "確率変数と確率分布", ref: "ア(イ)", kids: [P("p21", "確率分布から期待値・分散", "ゲームやくじの平均の得と、ぶれの大きさ"), P("p22", "aX+b の期待値と分散", "点数の換算(得点調整)や単位の変更"), P("p23", "確率変数の和と積(独立)", "複数の投資を合わせたときのぶれ")] },
+      { id: "st2", name: "二項分布と正規分布", ref: "ア(ウ)", kids: [P("p24", "二項分布の平均と分散", "不良品が何個出そうかの見込み"), P("p25", "正規分布と標準化", "偏差値、身長や製品の寸法のばらつき"), P("p26", "二項分布の正規近似", "大人数の「はい・いいえ」の集計を手早く見積もる")] },
+      { id: "st3", name: "標本調査", ref: "ア(ア)", kids: [P("p27", "母集団と標本の抜き出し方", "アンケートや世論調査の相手の選び方"), P("p28", "標本平均の分布", "何人調べれば平均が信用できるかの判断")] },
+      { id: "st4", name: "推定と仮説検定", ref: "ア(エ)", kids: [P("p29", "母平均の推定(信頼区間)", "一部を調べて全体の平均の幅を示す(品質検査)"), P("p30", "母比率の推定", "支持率や視聴率の誤差の幅"), P("p31", "仮説検定(両側・片側)", "薬や広告に効果があるかの判定")] }
+    ] },
+    { id: "c1", name: "ベクトル", tag: "数C", course: "数学C", ref: "内容(1)「ベクトル」", kids: [
+      { id: "vec1", name: "平面の計算", ref: "ア(ア)", kids: [P("p41", "和・差・実数倍と分解", "流れのある川を進む船、力の合成"), P("p42", "成分・大きさ・平行", "ゲームのキャラの移動量と距離")] },
+      { id: "vec4", name: "図形への応用", ref: "ア(ア)", kids: [P("p43", "位置ベクトル(内分・外分・重心)", "図形ソフトで分点や重心の位置を決める"), P("p44", "一直線上の点と交点", "2本の線がぶつかる点の計算(当たり判定)"), P("p45", "直線と円のベクトル方程式", "CADやゲームで直線や円を式で表す"), P("p46", "終点の存在範囲", "ロボットの腕の先が届く範囲")] },
+      { id: "vec2", name: "内積", ref: "ア(イ)", kids: [P("p47", "内積となす角", "光の当たり方から画面の明るさを決める"), P("p48", "垂直の条件", "壁で跳ね返る向き、直角の確認"), P("p49", "大きさの最小・最大", "点から道までのいちばん近い距離"), P("p50", "三角形の面積", "3D の模型を作る三角形の面積")] },
+      { id: "vec3", name: "空間のベクトル", ref: "ア(ウ)", kids: [P("p51", "空間の座標と成分", "3D の空間でものの位置と距離を表す"), P("p52", "同じ平面上にある条件", "4つの点が平らな面に乗るかの確認"), P("p53", "直線・平面との交点と垂線", "影の位置や、画面に立体を写す計算"), P("p54", "球面の方程式", "GPS が衛星からの距離で現在地を出す仕組み")] }
     ] }
   ] };
-  var TREE_B = { id: "b", name: "数学B", ref: "科目", kids: [
-    { id: "b2", name: "統計的な推測", ref: "内容(2)", kids: [
-      { id: "st1", name: "確率変数と確率分布", ref: "ア(イ)", kids: [P("p21", "確率分布から期待値・分散"), P("p22", "aX+b の期待値と分散"), P("p23", "確率変数の和と積(独立)")] },
-      { id: "st2", name: "二項分布と正規分布", ref: "ア(ウ)", kids: [P("p24", "二項分布の平均と分散"), P("p25", "正規分布と標準化"), P("p26", "二項分布の正規近似")] },
-      { id: "st3", name: "標本調査の考え方", ref: "ア(ア)", kids: [P("p27", "母集団と標本の抜き出し方"), P("p28", "標本平均の分布")] },
-      { id: "st4", name: "区間推定と仮説検定", ref: "ア(エ)", kids: [P("p29", "母平均の推定(信頼区間)"), P("p30", "母比率の推定"), P("p31", "仮説検定(両側・片側)")] }
-    ] }
-  ] };
-  var TREE_C = { id: "c", name: "数学C", ref: "科目", kids: [
-    { id: "c1", name: "ベクトル", ref: "内容(1)", kids: [
-      { id: "vec1", name: "平面上のベクトル", ref: "ア(ア)", kids: [P("p41", "和・差・実数倍と分解"), P("p42", "成分・大きさ・平行"), P("p43", "位置ベクトル(内分・外分・重心)"), P("p44", "一直線上の点と交点"), P("p45", "直線と円のベクトル方程式"), P("p46", "終点の存在範囲")] },
-      { id: "vec2", name: "ベクトルの内積", ref: "ア(イ)", kids: [P("p47", "内積となす角"), P("p48", "垂直の条件"), P("p49", "大きさの最小・最大"), P("p50", "三角形の面積")] },
-      { id: "vec3", name: "空間座標とベクトル", ref: "ア(ウ)", kids: [P("p51", "空間の座標と成分"), P("p52", "同じ平面上にある条件"), P("p53", "直線・平面との交点と垂線"), P("p54", "球面の方程式")] }
-    ] }
-  ] };
-  var ROOTS = [TREE, TREE_B, TREE_C];
-  var EXITS = [
+  var ROOTS = [TREE], RETIRED = ["a", "a2", "b", "c"];
+  var USES = [
     { id: "x1", name: "迷惑メール・検査の判定(条件付き確率)", links: ["prb3"] },
-    { id: "x3", name: "パスワードの強さ(場合の数)", links: ["cnt1", "cnt2"] },
+    { id: "x3", name: "パスワードの強さ(場合の数)", links: ["cnt"] },
     { id: "x4", name: "世論調査の誤差・効果の判定(推定と検定)", links: ["st4"] },
     { id: "x5", name: "3D・ゲームの向きと明るさ(ベクトル)", links: ["c1"] }
   ];
   var NODES = {}, IDS = [];
-  (function walk(n, parent) { n.parent = parent; n.kids = n.kids || []; NODES[n.id] = n; IDS.push(n.id); n.kids.forEach(function (k) { walk(k, n); }); })({ id: "", kids: ROOTS }, null);
-  delete NODES[""]; IDS.splice(IDS.indexOf(""), 1); ROOTS.forEach(function (r) { r.parent = null; });
-  EXITS.forEach(function (x) { x.exit = true; x.kids = []; x.parent = null; NODES[x.id] = x; IDS.push(x.id); });
+  (function walk(n, parent) { n.parent = parent; n.kids = n.kids || []; NODES[n.id] = n; IDS.push(n.id); n.kids.forEach(function (k) { walk(k, n); }); })(TREE, null);
+  USES.forEach(function (x) { x.isUse = true; x.kids = []; x.parent = null; NODES[x.id] = x; IDS.push(x.id); });
   function get(id) { return NODES[id] || null; }
   function chain(n) { var a = []; for (var p = n.parent; p; p = p.parent) a.unshift(p); return a; }
-  function parentPath(n) { return n.exit ? "出口" : chain(n).map(function (p) { return p.name; }).join(" > "); }
-  function under(n, id) { return n.id === id || n.kids.some(function (k) { return under(k, id); }); }
-  function exitsOf(n) {
-    var line = chain(n).concat([n]).map(function (p) { return p.id; });
-    return EXITS.filter(function (x) { return x.links.some(function (l) { return line.indexOf(l) >= 0 || under(n, l); }); });
+  function parentPath(n) {
+    if (n.isUse) return "使いどころ";
+    return chain(n).slice(1).reduce(function (a, p) { return a.concat(p.course ? [p.course, p.name] : [p.name]); }, []).join(" > ") || n.course || "";
   }
-  return { roots: ROOTS, exits: EXITS, guide: GUIDE_URL, ids: IDS, get: get, chain: chain, parentPath: parentPath, exitsOf: exitsOf };
+  function under(n, id) { return n.id === id || n.kids.some(function (k) { return under(k, id); }); }
+  function usesOf(n) {
+    var line = chain(n).concat([n]).map(function (p) { return p.id; });
+    return USES.filter(function (x) { return x.links.some(function (l) { return line.indexOf(l) >= 0 || under(n, l); }); });
+  }
+  return { roots: ROOTS, fields: TREE.kids, uses: USES, guide: GUIDE_URL, ids: IDS.concat(RETIRED), get: get, chain: chain, parentPath: parentPath, usesOf: usesOf };
 })();
 </script>
 <!-- /part:Units -->
-<!-- part:Drill v202612251651 needs:Units,Store -->
+<!-- part:Drill v202612252228 needs:Units,Store -->
 <script>
 /* Drill: 出題パターン(一番下の箱)の集まりと、次に出す順番。画面は知らない。
    Drill.leaves(箱) = その下の出題パターン / Drill.stat(箱) = {n, r1, r2, r3} / Drill.scope(箱の id, "" は全部) = 出題パターンの配列
@@ -486,10 +484,10 @@ window.Drill = (function () {
   }
   function scope(id) {
     var n = id && Units.get(id);
-    var roots = !n ? Units.roots : n.exit ? n.links.map(Units.get) : [n];
+    var roots = !n ? Units.roots : n.isUse ? n.links.map(Units.get) : [n];
     return roots.reduce(function (a, r) { return a.concat(leaves(r)); }, []);
   }
-  function isLeaf(n) { return !!n && !n.exit && !n.kids.length; }
+  function isLeaf(n) { return !!n && !n.isUse && !n.kids.length; }
   function next(id, current) {
     var cands = scope(id).filter(function (p) { return p.id !== current; });
     if (!cands.length) cands = scope(id);
@@ -508,41 +506,54 @@ window.Drill = (function () {
 })();
 </script>
 <!-- /part:Drill -->
-<!-- part:Prompt v202612251325 needs:(なし) -->
+<!-- part:Prompt v202612252228 needs:(なし) -->
 <script>
 /* Prompt: AI に渡す文章(最初の定型文と、差し込み)。画面も保存も知らない。
    Prompt.defaults() = 最初の定型文 [{id,name,text}] の新しい写し
    Prompt.fill(文, 値) / Prompt.text(定型文の id, 定型文の配列, 値)。"free" は「自分の質問」
-   値 = {name: 箱の名前, path: 上の階層, level: レベル, memo: メモ, exit: 出口の名前} */
+   値 = {name: 箱の名前, path: 上の階層, level: レベル, memo: メモ, use: 使いどころの名前}
+   Prompt.upgrade(定型文の配列) = 前の版の言い方を今の言い方に直す */
 window.Prompt = (function () {
   var TPL0 = [
     ["t1", "教えて", "高校数学の『{親のパス} > {ノード名}』について、高校1年生にも分かるように教えてください。まず全体像を3行で、次に具体例を1つ挙げてください。私のメモ: {メモ}"],
     ["t2", "何に役立つ", "『{ノード名}』は、現実の社会や技術で何に役立っていますか。身近な例を3つ、高校範囲の言葉で説明してください。高校範囲を超える部分には『ここから先は大学』と書いてください。"],
     ["t3", "目的", "『{ノード名}』を学ぶ目的は何ですか。この単元を学ぶ前と後で、何ができるようになりますか。"],
-    ["t4", "問題を出す", "『{ノード名}』について、レベル{レベル}(1=教科書の例題、5=難関大の入試)の問題を1問出してください。解答は私が答えるまで見せないでください。"],
+    ["t4", "問題を出す", "高校の『{親のパス} > {ノード名}』の問題を、レベル{レベル}(1=教科書の例題、5=難関大の入試)で1問ずつ出してください。順番は、まず「問題」だけ → 私が答えを送ったら「解答」と解き方、です。私が「次」と送るまで、次の問題は出さないでください。"],
     ["t5", "出題パターン", "『{親のパス} > {ノード名}』で、入試によく出る問題のパターンを、種類ごとに分けて教えてください。パターンごとに、見分け方と最初の一手を書いてください。"],
     ["t6", "間違えやすい点", "『{ノード名}』の問題で、高校生がよくやる間違いを3つ挙げて、なぜ間違えるのか、どう防ぐかを教えてください。"],
-    ["t7", "出口につなぐ", "『{ノード名}』が『{出口}』にどうつながるのかを、段階を追って説明してください。高校の範囲と、ここから先の大学の範囲の境目も教えてください。"],
+    ["t7", "使いどころにつなぐ", "『{ノード名}』が『{使いどころ}』にどうつながるのかを、段階を追って説明してください。高校の範囲と、ここから先の大学の範囲の境目も教えてください。"],
     ["t8", "理解度チェック", "私が『{ノード名}』をどのくらい理解しているか確かめたいです。5問、1問ずつ質問してください。私が答えるたびに、合っているか、足りない点は何かを教えてください。"],
     ["t9", "前に学ぶこと", "『{ノード名}』を学ぶ前に分かっておくべき単元は何ですか。足りないときは、どの単元に戻ればよいか教えてください。"]
   ];
   var FREE = "『{親のパス} > {ノード名}』について質問します。";
   function defaults() { return TPL0.map(function (t) { return { id: t[0], name: t[1], text: t[2] }; }); }
   function fill(text, v) {
-    var m = { "ノード名": v.name, "親のパス": v.path, "レベル": String(v.level), "メモ": v.memo, "出口": v.exit };
+    var m = { "ノード名": v.name, "親のパス": v.path, "レベル": String(v.level), "メモ": v.memo, "使いどころ": v.use };
     if (!v.path) text = text.split("{親のパス} > ").join("");
-    return text.replace(/\{(ノード名|親のパス|レベル|メモ|出口)\}/g, function (all, k) { return m[k]; });
+    return text.replace(/\{(ノード名|親のパス|レベル|メモ|使いどころ)\}/g, function (all, k) { return m[k]; });
   }
   function text(id, list, v) {
     if (id === "free") return fill(FREE, v);
     var t = list.filter(function (x) { return x.id === id; })[0];
     return t ? fill(t.text, v) : "";
   }
-  return { defaults: defaults, fill: fill, text: text };
+  var OLD_T4 = "『{ノード名}』について、レベル{レベル}(1=教科書の例題、5=難関大の入試)の問題を1問出してください。解答は私が答えるまで見せないでください。";
+  var OLD_WORD = "\u51fa\u53e3"; /* 前の版の言い方。記録の定型文を読むときだけ使う */
+  function upgrade(list) {
+    var now = defaults();
+    return list.map(function (t) {
+      var y = Object.assign({}, t);
+      if (y.id === "t4" && y.text === OLD_T4) y.text = now[3].text;
+      y.text = y.text.split("{" + OLD_WORD + "}").join("{使いどころ}");
+      if (y.name === OLD_WORD + "につなぐ") y.name = "使いどころにつなぐ";
+      return y;
+    });
+  }
+  return { defaults: defaults, fill: fill, text: text, upgrade: upgrade };
 })();
 </script>
 <!-- /part:Prompt -->
-<!-- part:Store v202612251651 needs:DriveSync,Prompt -->
+<!-- part:Store v202612252228 needs:DriveSync,Prompt -->
 <script>
 /* Store: 記録を持つ1か所。端末への保存・直した時刻・ドライブとの混ぜ合わせ・バックアップの形を受け持つ。画面はここの中身を直接書き換えない。
    Store.init({ids: 箱の id, onSave: function(保存できたか)})
@@ -559,7 +570,7 @@ window.Store = (function () {
     var o = s && typeof s === "object" && !Array.isArray(s) ? s : seed();
     o.app = "study"; if (!o.days || typeof o.days !== "object") o.days = {};
     if (!Array.isArray(o.tpl)) o.tpl = Prompt.defaults();
-    o.tpl = o.tpl.filter(function (t) { return t && typeof t.id === "string" && typeof t.name === "string" && typeof t.text === "string"; });
+    o.tpl = Prompt.upgrade(o.tpl.filter(function (t) { return t && typeof t.id === "string" && typeof t.name === "string" && typeof t.text === "string"; }));
     return o;
   }
   function pref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -643,16 +654,16 @@ window.Toast = (function () {
 })();
 </script>
 <!-- /part:Toast -->
-<!-- part:Opener v202612251651 needs:GAuth,Store,Toast,Btn -->
+<!-- part:Opener v202612252228 needs:GAuth,Store,Toast,Btn -->
 <style>
 .off-copy{position:fixed;top:0;left:0;opacity:0}
 </style>
 <script>
-/* Opener: 文章をコピーして、外のAIやページを開く。
-   Opener.buttons() = AI のボタン3つ(data-ai) / Opener.ask(AIの名前, 文) = コピーしてそのAIを開く
-   Opener.copyWithNotice(文) = コピーして結果を知らせる / Opener.open(URL) / Opener.preferred() = 前に使ったAI [id, 名前, URL] */
+/* Opener: 文章をコピーして、Gemini やページを開く。
+   Opener.gemini(文) = コピーして Gemini を開く(アプリ版は Gemini アプリ、無ければブラウザ)
+   Opener.copyWithNotice(文) = コピーして結果を知らせる / Opener.open(URL) */
 window.Opener = (function () {
-  var AIS = [["claude", "Claude", "https://claude.ai/new"], ["chatgpt", "ChatGPT", "https://chatgpt.com/"], ["gemini", "Gemini", "https://gemini.google.com/app"]];
+  var GEMINI = "https://gemini.google.com/app";
   function copyNow(text) {
     var t = document.createElement("textarea"), ok = false;
     t.value = text; t.setAttribute("readonly", ""); t.className = "off-copy";
@@ -667,14 +678,15 @@ window.Opener = (function () {
   function notice(p) { p.then(function () { Toast.show("コピーしました"); }, function () { Toast.show("コピーできませんでした", true); }); return p; }
   /* アプリの中では、同じ画面の行き先を外の住所にすると端末のブラウザやAIのアプリが開く(アプリの画面は残る) */
   function open(url) { if (GAuth.native()) location.href = url; else window.open(url, "_blank", "noopener"); }
-  function preferred() { var k = Store.pref("study_ai"); return AIS.filter(function (x) { return x[0] === k; })[0] || AIS[0]; }
-  function ask(key, text) {
-    Store.setPref("study_ai", key);
-    var p = notice(copy(text)), url = AIS.filter(function (x) { return x[0] === key; })[0][2];
-    if (GAuth.native()) p.then(function () { open(url); }, function () {}); else open(url);
+  function launch() {
+    var p = GAuth.native() && window.Capacitor.Plugins && window.Capacitor.Plugins.StudyGemini;
+    if (p) p.open().then(function () {}, function () { open(GEMINI); }); else open(GEMINI);
   }
-  function buttons() { return AIS.map(function (a) { return Btn.html(a[1], { kind: "sub", size: "sm", icon: "ext", attr: 'type="button" data-ai="' + a[0] + '"' }); }).join(""); }
-  return { buttons: buttons, preferred: preferred, ask: ask, open: open, copyWithNotice: function (text) { notice(copy(text)); } };
+  function gemini(text) {
+    var p = notice(copy(text));
+    if (GAuth.native()) p.then(launch, function () {}); else launch();
+  }
+  return { gemini: gemini, open: open, copyWithNotice: function (text) { notice(copy(text)); } };
 })();
 </script>
 <!-- /part:Opener -->
@@ -727,7 +739,7 @@ window.Pick = (function () {
 })();
 </script>
 <!-- /part:Pick -->
-<!-- part:Tree v202612251651 needs:Ui,Btn -->
+<!-- part:Tree v202612252228 needs:Ui,Btn -->
 <style>
 .tag{display:inline-block;font-size:var(--f1);border:var(--line-w) solid var(--line);border-radius:var(--pill);padding:0 var(--s1);color:var(--sub);white-space:nowrap;vertical-align:middle}
 .tag.un{border-color:var(--warn);color:var(--warn)}
@@ -764,6 +776,7 @@ window.Tree = (function () {
   function dot(u) { return '<span class="dot u' + (u | 0) + '"></span>'; }
   function mark(r) { return '<span class="dot r' + (r | 0) + '" role="img" aria-label="' + RES[r | 0] + '"></span>'; }
   function tag(n) { return n.un ? ' <span class="tag un">未確認</span>' : ""; }
+  function course(n) { return n.tag ? ' <span class="tag">' + n.tag + "</span>" : ""; }
   function bar(st) {
     function seg(k) { return st[k] ? '<i class="' + k + '" style="flex-grow:' + st[k] + '"></i>' : ""; }
     var rest = st.n - st.r1 - st.r2 - st.r3;
@@ -775,16 +788,16 @@ window.Tree = (function () {
     var tw = leaf ? '<span class="tw none"></span>' :
       Btn.html(on ? "▼" : "▶", { kind: "raw", cls: "tw", icon: false, attr: 'type="button" data-tw="' + n.id + '" aria-label="' + (on ? "閉じる" : "開く") + '" aria-expanded="' + on + '"' });
     var inner = leaf ? '<span class="l1"><span class="nm">' + Ui.esc(n.name) + "</span>" + mark(o.res(n.id)) + "</span>" :
-      '<span class="l1"><span class="nm">' + Ui.esc(n.name) + '</span></span><span class="l2">' + bar(o.stat(n)) + "</span>";
+      '<span class="l1"><span class="nm">' + Ui.esc(n.name) + course(n) + '</span></span><span class="l2">' + bar(o.stat(n)) + "</span>";
     return '<li><div class="ln">' + tw + Btn.html(inner, { kind: "raw", cls: "nd", icon: false, attr: 'type="button" data-go="' + n.id + '"' }) + "</div>" +
       (on ? "<ul>" + n.kids.map(function (k) { return row(k, o); }).join("") + "</ul>" : "") + "</li>";
   }
   function html(nodes, o) { return '<ul class="tree">' + nodes.map(function (n) { return row(n, o); }).join("") + "</ul>"; }
-  return { html: html, bar: bar, dot: dot, mark: mark, tag: tag };
+  return { html: html, bar: bar, dot: dot, mark: mark, tag: tag, course: course };
 })();
 </script>
 <!-- /part:Tree -->
-<!-- part:Fig v202612251651 needs:Ui,Btn,Pick -->
+<!-- part:Fig v202612252228 needs:Ui,Btn,Pick -->
 <style>
 .fig svg{display:block;width:100%;height:auto;max-width:var(--wide);margin:0 auto}
 .fig svg.drag{touch-action:none;cursor:grab}
@@ -1135,10 +1148,10 @@ window.Fig = (function () {
     } }
   };
   /* どの箱にどの図を付けるか */
-  var MAP = { cnt1: "tree", p01: "tree", p02: "tree", p03: "div", cnt2: "pascal", p04: "tree", p05: "circle", p06: "tree", p07: "pascal", p09: "paths", p10: "paths",
+  var MAP = { cnt1: "tree", p01: "tree", p02: "tree", p03: "div", cnt2: "tree", cnt3: "pascal", p04: "tree", p05: "circle", p06: "tree", p07: "pascal", p09: "paths", p10: "paths",
     prb1: "venn", p11: "grid36", p12: "venn", p13: "atleast", p14: "ev", prb2: "binom", p15: "area", p16: "binom", p17: "walk", prb3: "bayes", p18: "bayes", p19: "lots", p20: "bayes",
     st1: "dist", p21: "dist", p22: "linear", p23: "dice", st2: "normal", p24: "binom", p25: "normal", p26: "binorm", p27: "sample", p28: "mean", st4: "test", p29: "ci", p30: "prop", p31: "test",
-    vec1: "vsum", p41: "vsum", p42: "vsum", p43: "ratio", p44: "comb", p45: "vline", p46: "comb", vec2: "dot", p47: "dot", p48: "dot", p49: "vmin", p50: "dot", vec3: "space", p51: "space", p53: "space", p54: "sphere",
+    vec1: "vsum", vec4: "ratio", p41: "vsum", p42: "vsum", p43: "ratio", p44: "comb", p45: "vline", p46: "comb", vec2: "dot", p47: "dot", p48: "dot", p49: "vmin", p50: "dot", vec3: "space", p51: "space", p53: "space", p54: "sphere",
     x1: "bayes", x3: "pass", x4: "ci", x5: "dot" };
   /* 「くり返しあり」などは箱ごとに初期値を変える */
   var INIT = { p06: { rep: 1 }, p09: { m: 3, n: 2 } };
@@ -1207,7 +1220,7 @@ window.Fig = (function () {
 })();
 </script>
 <!-- /part:Fig -->
-<!-- part:Answer v202612251651 needs:Store,Drill,Prompt,Opener,Toast,Ui,Btn -->
+<!-- part:Answer v202612252228 needs:Store,Drill,Prompt,Opener,Toast,Ui,Btn -->
 <style>
 .ans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);width:100%}
 .btn.res{background:transparent;color:var(--txt);border-color:var(--line);border-bottom:var(--s1) solid var(--c);padding:var(--s1)}
@@ -1223,18 +1236,18 @@ window.Answer = (function () {
   function question(n) {
     var list = Store.templates();
     if (!list.some(function (t) { return t.id === "t4"; })) list = Prompt.defaults();
-    return Prompt.text("t4", list, { name: n.name, path: Units.parentPath(n), level: Store.level(), memo: Store.rec(n.id).memo || "なし", exit: (Units.exitsOf(n)[0] || Units.exits[0]).name });
+    return Prompt.text("t4", list, { name: n.name, path: Units.parentPath(n), level: Store.level(), memo: Store.rec(n.id).memo || "なし", use: n.use || "" });
   }
   function html(n) {
     var r = Store.result(n.id);
-    return '<div class="dockrow">' + Btn.html(Opener.preferred()[1] + " で問題", { size: "wide", icon: "ext", attr: 'type="button" data-quiz="1"' }) +
+    return '<div class="dockrow">' + Btn.html("Gemini で問題", { size: "wide", icon: "ext", attr: 'type="button" data-quiz="1"' }) +
       Btn.html("Lv" + Store.level(), { kind: "sub", cls: "lvb", icon: false, attr: 'type="button" data-lvnext="1" aria-label="レベル ' + Store.level() + '"' }) + "</div>" +
       '<div class="dockrow"><div class="ans">' + [3, 2, 1].map(function (i) {
         return Btn.html(WORD[i], { kind: "sub", cls: "res r" + i + (r === i ? " on" : ""), icon: false, attr: 'type="button" data-res="' + i + '" aria-pressed="' + (r === i) + '"' });
       }).join("") + "</div></div>";
   }
   function click(a, n, scopeId, open, redraw) {
-    if (a("data-quiz")) Opener.ask(Opener.preferred()[0], question(n));
+    if (a("data-quiz")) Opener.gemini(question(n));
     else if (a("data-lvnext")) { Store.setLevel(Store.level() % 5 + 1); redraw(); }
     else if (a("data-res")) {
       var res = +a("data-res"), undo = Store.record(n.id, res);
@@ -1249,28 +1262,78 @@ window.Answer = (function () {
 })();
 </script>
 <!-- /part:Answer -->
-<!-- part:TreeScreen v202612251651 needs:Units,Store,Drill,Tree,Opener,Ui,Btn -->
+<!-- part:Examples v202612252228 needs:Units,Store,Ui,Btn -->
+<style>
+.ex{border-color:var(--acct)}
+.exq{display:block;width:100%;background:none;border:0;text-align:left;padding:var(--s2) 0;font-size:var(--f3);font-weight:700;line-height:1.5;min-height:var(--tap)}
+.exa{margin:var(--s1) 0 0;line-height:1.7}
+</style>
+<script>
+/* Examples: 身近な場面の短い問い(答えは計算で確かめたもの)。
+   Examples.home() = ホームの「今日の問い」(日替わり。next() で次の問い) / Examples.leaf(箱の id) = その出題パターンの問い(無ければ "")
+   Examples.toggle(箱の id) = 答えの出し入れ / Examples.hide() = 答えをしまう / Examples.list = 全部 */
+window.Examples = (function () {
+  var KEY = "study_ex", shown = {};
+  var LIST = [
+    { node: "p19", q: "10本中3本が当たりのくじ。2番目に引くと、得? 損?", a: "どちらでもない。何番目でも当たる確率は 3/10。2番目: 3/10×2/9 + 7/10×3/9 = 3/10" },
+    { node: "p13", q: "40人のクラスに、誕生日が同じ2人がいる確率はどのくらい?", a: "約89%。「全員ちがう」確率を1から引く(1年365日、どの日も同じ出やすさとして)" },
+    { node: "p25", q: "偏差値70以上の人は、何人に1人?(点数が正規分布のとき)", a: "約44人に1人。平均より標準偏差2つ分以上は約2.3%" },
+    { node: "p47", q: "太陽の光が、板の真正面から60°傾いて当たる。受ける明るさは真正面の何倍?", a: "0.5倍。cos60° = 1/2(表面がざらざらの理想的な板)" },
+    { node: "p11", q: "3人でじゃんけん。1回で勝ち負けが決まる確率は?", a: "2/3。あいこは、全員同じ3通り+全員ちがう6通り=9通り(27通り中)" },
+    { node: "p31", q: "コインを100回投げたら表が65回。このコインはゆがんでいる?", a: "有意水準5%なら「ゆがんでいる」と判断する。公正なコインで65回以上か35回以下になる確率は約0.4%" },
+    { node: "p10", q: "右に4区画、上に3区画先の駅まで、碁盤の目の道の最短の行き方は何通り?", a: "35通り。7回の移動のうち、上へ行く3回を選ぶ" },
+    { node: "p43", q: "三角形の板を指1本で支えるなら、どこ? 頂点が (0,0)・(6,0)・(0,3) のとき", a: "(2, 1)。重心は3つの頂点の位置ベクトルの平均" },
+    { node: "p14", q: "当たりは100本に1本で5000円、1回100円のくじ。得?", a: "損。もらえる金額の平均は 5000×1/100 = 50円" },
+    { node: "p30", q: "1000人の調査で支持率40%。本当の支持率は、どのくらいの幅にある?", a: "約37〜43%(信頼度95%)。0.4 ± 1.96×√(0.4×0.6/1000)" },
+    { node: "p03", q: "360の約数は何個ある?", a: "24個。360 = 2³×3²×5 なので (3+1)(2+1)(1+1)" },
+    { node: "p51", q: "縦3m・横4m・高さ12mの部屋。いちばん遠い角どうしは何m?", a: "13m。√(3²+4²+12²)" },
+    { node: "p04", q: "8人で100m走。1位から3位の並びは何通り?", a: "336通り。8×7×6" },
+    { node: "p22", q: "サイコロの目×100円がもらえるゲーム。参加費400円は得?", a: "損。目の平均は3.5なので、平均でもらえるのは350円" },
+    { node: "p07", q: "1〜43から6個を選ぶくじ。選び方は何通り?", a: "6096454通り。43個から6個を選ぶ組合せ" },
+    { node: "p16", q: "勝つ確率6割の人が3回勝負。2回以上勝つ確率は?", a: "0.648。3×0.6²×0.4 + 0.6³" },
+    { node: "p42", q: "東へ3km、北へ4km歩いた。出発点からまっすぐ測ると何km?", a: "5km。√(3²+4²)" },
+    { node: "p27", q: "全校の好きなスポーツを調べるのに、テニス部の50人に聞くのはなぜだめ?", a: "選び方がかたよるから。全校から無作為に選ぶ" }
+  ];
+  function offset() { return +(Store.pref(KEY) || 0) || 0; }
+  function current() { var d = new Date(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); return LIST[(day + offset()) % LIST.length]; }
+  function next() { Store.setPref(KEY, String((offset() + 1) % LIST.length)); }
+  function home() {
+    var e = current(), n = Units.get(e.node);
+    return Ui.card('<div class="row"><span class="sub">今日の問い ・ ' + Ui.esc(n.name) + "</span>" + Btn.html("別の問い", { kind: "sub", size: "sm", icon: false, attr: 'type="button" data-exnext="1"' }) + "</div>" +
+      Btn.html(Ui.esc(e.q), { kind: "raw", cls: "exq", icon: false, attr: 'type="button" data-ex="' + e.node + '"' }), "ex");
+  }
+  function leaf(id) {
+    var e = LIST.filter(function (x) { return x.node === id; })[0];
+    if (!e) return "";
+    return Ui.card('<div class="exq">' + Ui.esc(e.q) + "</div>" + (shown[id] ? '<p class="exa">' + Ui.esc(e.a) + "</p>" : "") +
+      Btn.html(shown[id] ? "答えをしまう" : "答え", { kind: "sub", size: "sm", icon: false, attr: 'type="button" data-exans="' + id + '"' }), "ex");
+  }
+  function toggle(id) { shown[id] = !shown[id]; }
+  return { home: home, leaf: leaf, next: next, toggle: toggle, hide: function () { shown = {}; }, list: LIST };
+})();
+</script>
+<!-- /part:Examples -->
+<!-- part:TreeScreen v202612252228 needs:Units,Store,Drill,Tree,Examples,Pick,Opener,Ui,Btn -->
 <style>
 .btn.resume{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .btn.weak{width:auto;flex:none;border-color:var(--warn)}
 .resume small{font-size:var(--f1);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 </style>
 <script>
-/* TreeScreen: ホーム。単元の進みの木と、下の「続きから」(開いている箱は覚える)。
+/* TreeScreen: ホーム。今日の問い、分野の進みの木、使いどころ、下の「続きから」(開いている箱は覚える)。
    画面の部品はどれも html() と、必要なら dock()(下の一番大事な操作) / click(押されたボタンの属性を読む関数, ボタン) / input(要素) / change(要素) を持つ */
 window.TreeScreen = (function () {
-  var OPEN_KEY = "study_open", app = null, open = null;
+  var OPEN_KEY = "study_open2", app = null, open = null;
   function init(a) {
     app = a;
     try { var o = JSON.parse(Store.pref(OPEN_KEY) || "null"); if (o && typeof o === "object") open = o; } catch (e) {}
-    if (!open) open = { a: 1, a2: 1 };
-    Units.roots.forEach(function (r) { if (r.id !== "a" && !(r.id in open)) open[r.id] = 1; });
+    if (!open) open = {};
   }
   function toggle(id) { open[id] = open[id] ? 0 : 1; Store.setPref(OPEN_KEY, JSON.stringify(open)); app.render(); }
   function treeHtml(nodes) { return Tree.html(nodes, { isOpen: function (id) { return !!open[id]; }, res: Store.result, stat: Drill.stat }); }
   function html() {
-    return Units.roots.map(function (r) { return Ui.card(treeHtml([r])); }).join("") + "<h2>出口</h2>" +
-      Pick.chips(Units.exits.map(function (x) { return { key: "data-go", value: x.id, html: Ui.esc(x.name) }; })) +
+    return Examples.home() + Ui.card(treeHtml(Units.fields)) + "<h2>使いどころ</h2>" +
+      Pick.chips(Units.uses.map(function (x) { return { key: "data-go", value: x.id, html: Ui.esc(x.name) }; })) +
       Btn.html("学習指導要領", { kind: "sub", icon: "ext", cls: "u-mt10", attr: 'type="button" data-url="' + Units.guide + '"' });
   }
   function dock() {
@@ -1280,7 +1343,9 @@ window.TreeScreen = (function () {
   }
   function click(a) {
     if (a("data-tw")) toggle(a("data-tw"));
-    else if (a("data-go")) app.go("#n=" + a("data-go"));
+    else if (a("data-go")) { var n = Units.get(a("data-go")); if (Drill.isLeaf(n)) app.start(n.parent.id, n.id); else app.go("#n=" + n.id); }
+    else if (a("data-ex")) app.start("", a("data-ex"));
+    else if (a("data-exnext")) { Examples.next(); app.render(); }
     else if (a("data-url")) Opener.open(a("data-url"));
     else if (a("data-resume")) app.start("", Drill.resume());
     else if (a("data-weak")) app.start("", Drill.next("", ""));
@@ -1289,56 +1354,93 @@ window.TreeScreen = (function () {
 })();
 </script>
 <!-- /part:TreeScreen -->
-<!-- part:NodeScreen v202612251651 needs:Units,Store,Drill,Answer,Fig,Prompt,Pick,Tree,TreeScreen,Opener,Ui,Btn -->
+<!-- part:MapScreen v202612252228 needs:Units,Drill,Store,Tree,Ui,Btn -->
+<style>
+.mrow{display:flex;flex-direction:column;gap:var(--s1);width:100%;background:none;border:0;text-align:left;padding:var(--s1) 0;min-height:var(--tap);justify-content:center}
+.mrow .l2{display:flex;align-items:center;gap:var(--s2);width:100%;font-size:var(--f1);color:var(--sub)}
+.munit{border-top:var(--line-w) solid var(--line);padding:var(--s1) 0 var(--s2)}
+.mchips{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.mchip{display:inline-flex;align-items:center;gap:var(--s1);min-height:calc(var(--tap) - var(--s2));background:var(--card2);border:var(--line-w) solid var(--line);border-radius:var(--r1);padding:var(--s1) var(--s2);font-size:var(--f1);text-align:left}
+</style>
+<script>
+/* MapScreen: 全体像。教科 → 分野 → 単元 → 出題パターン を1枚で見渡す(進みの棒と結果の丸)。出題パターンを押すと開く */
+window.MapScreen = (function () {
+  var app = null;
+  function row(n, strong) {
+    return Btn.html("<span>" + (strong ? "<b>" + Ui.esc(n.name) + "</b>" : Ui.esc(n.name)) + Tree.course(n) + '</span><span class="l2">' + Tree.bar(Drill.stat(n)) + "</span>",
+      { kind: "raw", cls: "mrow", icon: false, attr: 'type="button" data-go="' + n.id + '"' });
+  }
+  function chip(p) { return Btn.html(Tree.mark(Store.result(p.id)) + "<span>" + Ui.esc(p.name) + "</span>", { kind: "raw", cls: "mchip", icon: false, attr: 'type="button" data-go="' + p.id + '"' }); }
+  function unit(u) { return '<div class="munit">' + row(u) + '<div class="mchips">' + u.kids.map(chip).join("") + "</div></div>"; }
+  function html() {
+    return Units.roots.map(function (r) {
+      return row(r, true) + r.kids.map(function (f) { return Ui.card(row(f, true) + f.kids.map(unit).join("")); }).join("");
+    }).join("");
+  }
+  function click(a) {
+    var n = a("data-go") && Units.get(a("data-go"));
+    if (!n) return;
+    if (Drill.isLeaf(n)) app.start(n.parent.id, n.id); else app.go("#n=" + n.id);
+  }
+  return { init: function (a) { app = a; }, html: html, click: click };
+})();
+</script>
+<!-- /part:MapScreen -->
+<!-- part:NodeScreen v202612252228 needs:Units,Store,Drill,Answer,Examples,Fig,Prompt,Pick,Tree,TreeScreen,Opener,Ui,Btn -->
 <style>
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0;font-size:var(--f1);color:var(--sub)}
 .crumb a{color:var(--acct);text-decoration:none;padding:var(--s1) var(--s1)}
+.use{font-size:var(--f1);color:var(--sub);line-height:1.6;margin:0 0 var(--s2)}
+.use b{color:var(--acct);margin-right:var(--s1)}
 .prog{display:flex;align-items:center;gap:var(--s2);font-size:var(--f1);color:var(--sub);margin-bottom:var(--s2)}
 </style>
 <script>
-/* NodeScreen: 1つの箱の画面(理解度・下の箱・出口・AIに聞く・メモ)。
+/* NodeScreen: 1つの箱の画面(使いどころ・問い・図・下の箱・Gemini に聞く・メモ)。
    NodeScreen.enter(id) = 見る箱を変える(選んでいた定型文はそこで忘れる) / NodeScreen.id() = 見ている箱 */
 window.NodeScreen = (function () {
   var UND = [[0, "未"], [1, "あいまい"], [2, "分かった"], [3, "解ける"]];
-  var app = null, nodeId = "", sel = { tpl: "", exit: "", text: "" };
+  var app = null, nodeId = "", sel = { tpl: "", use: "", text: "", ask: false };
   function init(a) { app = a; }
-  function enter(id) { if (id !== nodeId) { sel = { tpl: "", exit: "", text: "" }; nodeId = id; } if (Drill.isLeaf(Units.get(id))) Drill.seen(id); }
+  function enter(id) { if (id !== nodeId) { sel = { tpl: "", use: "", text: "", ask: false }; nodeId = id; Examples.hide(); } if (Drill.isLeaf(Units.get(id))) Drill.seen(id); }
   function node() { return Units.get(nodeId); }
-  /* いま使う出口: 箱が出口ならその名前。そうでなければ、選んだ出口 → この箱につながる最初の出口 → 最初の出口 */
-  function exitOf(n) { var x = Units.get(sel.exit); return (x && x.exit ? x : Units.exitsOf(n)[0]) || Units.exits[0]; }
+  /* いま使う使いどころ: 使いどころの画面ならその名前。そうでなければ、選んだもの → この箱につながる最初のもの → 最初のもの */
+  function useOf(n) { var x = Units.get(sel.use); return (x && x.isUse ? x : Units.usesOf(n)[0]) || Units.uses[0]; }
   function selText() {
     var n = node();
-    return Prompt.text(sel.tpl, Store.templates(), { name: n.name, path: Units.parentPath(n), level: Store.level(), memo: Store.rec(n.id).memo || "なし", exit: n.exit ? n.name : exitOf(n).name });
+    return Prompt.text(sel.tpl, Store.templates(), { name: n.name, path: Units.parentPath(n), level: Store.level(), memo: Store.rec(n.id).memo || "なし", use: n.isUse ? n.name : useOf(n).name });
   }
   function goChips(list, extra) { return Pick.chips(list.map(function (k) { return { key: "data-go", value: k.id, html: Ui.esc(k.name) + (extra ? extra(k) : "") }; })); }
   function crumb(n) {
-    var h = '<div class="crumb"><a href="#">単元</a>';
-    if (n.exit) h += "<span>›</span><span>出口</span>";
-    else Units.chain(n).forEach(function (p) { h += '<span>›</span><a href="#n=' + p.id + '">' + Ui.esc(p.name) + "</a>"; });
+    var h = '<div class="crumb"><a href="#">ホーム</a>';
+    if (n.isUse) h += "<span>›</span><span>使いどころ</span>";
+    else Units.chain(n).forEach(function (p) { h += '<span>›</span><a href="' + (p.parent ? "#n=" + p.id : "#map") + '">' + Ui.esc(p.name) + "</a>"; });
     return h + "</div>";
   }
   function links(n) {
     var h = "";
     if (n.kids.length) h += '<div class="card u-mt10">' + TreeScreen.treeHtml(n.kids) + "</div>";
-    if (n.exit) h += "<h2>使う単元</h2>" + goChips(n.links.map(Units.get));
-    else { var ex = Units.exitsOf(n); if (ex.length) h += "<h2>出口</h2>" + goChips(ex); }
+    if (n.isUse) h += "<h2>使う単元</h2>" + goChips(n.links.map(Units.get));
+    else if (!Drill.isLeaf(n)) { var ex = Units.usesOf(n); if (ex.length) h += "<h2>使いどころ</h2>" + goChips(ex); }
     return h;
   }
   function askArea(n) {
     var list = Store.templates().map(function (t) { return { key: "data-tpl", value: t.id, html: Ui.esc(t.name), on: sel.tpl === t.id }; });
     list.push({ key: "data-tpl", value: "free", html: "自分の質問", on: sel.tpl === "free" });
-    var h = "<h2>AI に聞く</h2>" + Pick.chips(list);
+    if (Drill.isLeaf(n) && !sel.ask) return Btn.html("ほかのことを聞く", { kind: "sub", icon: false, cls: "u-mt10", attr: 'type="button" data-askopen="1"' });
+    var h = "<h2>Gemini に聞く</h2>" + Pick.chips(list);
     var cur = Store.templates().filter(function (x) { return x.id === sel.tpl; })[0];
     if (cur && cur.text.indexOf("{レベル}") >= 0) h += Pick.field("レベル", Pick.seg([1, 2, 3, 4, 5].map(function (i) { return [i, i]; }), Store.level(), "data-level"));
-    if (cur && cur.text.indexOf("{出口}") >= 0 && !n.exit) h += Pick.field("出口", '<select id="exsel">' + Ui.opts(Units.exits.map(function (x) { return [x.id, x.name]; }), exitOf(n).id) + "</select>");
-    if (sel.tpl) h += '<textarea id="q" class="u-mt10" rows="6" aria-label="質問文">' + Ui.esc(sel.text) + '</textarea><div class="btns3">' + Opener.buttons() + "</div>" +
-      Btn.html("コピー", { kind: "sub", size: "sm", cls: "u-mt8 u-w100", attr: 'type="button" data-copy="1"' });
+    if (cur && cur.text.indexOf("{使いどころ}") >= 0 && !n.isUse) h += Pick.field("使いどころ", '<select id="usesel">' + Ui.opts(Units.uses.map(function (x) { return [x.id, x.name]; }), useOf(n).id) + "</select>");
+    if (sel.tpl) h += '<textarea id="q" class="u-mt10" rows="6" aria-label="質問文">' + Ui.esc(sel.text) + "</textarea>" + Ui.btns(
+      Btn.html("Gemini", { kind: "sub", icon: "ext", attr: 'type="button" data-gemini="1"' }) + Btn.html("コピー", { kind: "sub", attr: 'type="button" data-copy="1"' }));
     return h;
   }
   function html() {
     var n = node(), r = Store.rec(n.id);
     var h = crumb(n) + "<h3>" + Ui.esc(n.name) + "</h3>";
+    if (n.use) h += '<p class="use"><b>使いどころ</b>' + Ui.esc(n.use) + "</p>";
     h += n.un ? '<div class="u-mb10">' + Tree.tag(n).trim() + "</div>" : n.ref ? '<div class="u-mb10"><span class="tag">指導要領 ' + Ui.esc(n.ref) + "</span></div>" : "";
+    if (Drill.isLeaf(n)) h += Examples.leaf(n.id);
     h += Fig.html(n.id);
     if (n.kids.length) h += '<div class="prog">' + Tree.bar(Drill.stat(n)) + "</div>";
     h += (Drill.isLeaf(n) ? "" : Pick.seg(UND, r.und | 0, "data-und", "理解度")) + links(n) + askArea(n);
@@ -1347,18 +1449,20 @@ window.NodeScreen = (function () {
   function dock() {
     var n = node();
     if (Drill.isLeaf(n)) return Answer.html(n);
-    return '<div class="dockrow">' + Btn.html(n.exit ? "関係する単元から出題" : "この単元から出題", { size: "wide", attr: 'type="button" data-start="' + n.id + '"' }) + "</div>";
+    return '<div class="dockrow">' + Btn.html(n.isUse ? "関係する単元から出題" : "ここから出題", { size: "wide", attr: 'type="button" data-start="' + n.id + '"' }) + "</div>";
   }
   function refill() { sel.text = selText(); document.getElementById("q").value = sel.text; }
   function click(a) {
     if (Drill.isLeaf(node()) && Answer.click(a, node(), app.scope(), app.next, app.render)) return;
     if (a("data-start")) app.start(a("data-start"), Drill.next(a("data-start"), ""));
-    else if (a("data-go")) app.go("#n=" + a("data-go"));
+    else if (a("data-exans")) { Examples.toggle(a("data-exans")); app.render(); }
+    else if (a("data-askopen")) { sel.ask = true; app.render(); }
+    else if (a("data-go")) { var t = Units.get(a("data-go")); if (Drill.isLeaf(t)) app.start(t.parent.id, t.id); else app.go("#n=" + t.id); }
     else if (a("data-tw")) TreeScreen.toggle(a("data-tw"));
     else if (a("data-und") != null) { Store.setRec(nodeId, "und", +a("data-und")); app.render(); }
     else if (a("data-tpl")) { sel.tpl = a("data-tpl"); sel.text = selText(); app.render(); }
     else if (a("data-level")) { Store.setLevel(+a("data-level")); sel.text = selText(); app.render(); }
-    else if (a("data-ai")) Opener.ask(a("data-ai"), document.getElementById("q").value);
+    else if (a("data-gemini")) Opener.gemini(document.getElementById("q").value);
     else if (a("data-copy")) Opener.copyWithNotice(document.getElementById("q").value);
   }
   function input(t) {
@@ -1368,7 +1472,7 @@ window.NodeScreen = (function () {
     }
     else if (t.id === "q") sel.text = t.value;
   }
-  function change(t) { if (t.id === "exsel") { sel.exit = t.value; refill(); } }
+  function change(t) { if (t.id === "usesel") { sel.use = t.value; refill(); } }
   return { init: init, enter: enter, id: function () { return nodeId; }, html: html, dock: dock, click: click, input: input, change: change };
 })();
 </script>
@@ -1459,10 +1563,10 @@ window.DataScreen = (function () {
 /* アプリ本体: 部品をつないで、どの画面を出すかを決めるだけ */
 (function () {
   "use strict";
-  var VER = "202612251706";
+  var VER = "202612252228";
   var tab = "tree", runScope = "";
   function $(id) { return document.getElementById(id); }
-  function screen() { return tab === "tpl" ? TplScreen : tab === "data" ? DataScreen : NodeScreen.id() ? NodeScreen : TreeScreen; }
+  function screen() { return tab === "map" ? MapScreen : tab === "tpl" ? TplScreen : tab === "data" ? DataScreen : NodeScreen.id() ? NodeScreen : TreeScreen; }
   function render() {
     var sc = screen();
     $("main").innerHTML = sc.html();
@@ -1475,7 +1579,7 @@ window.DataScreen = (function () {
   window.addEventListener("resize", fit);
   function route() {
     var m = /^#n=([a-z0-9]+)$/.exec(location.hash), id = m && Units.get(m[1]) ? m[1] : "";
-    var t = /^#(tpl|data)$/.exec(location.hash);
+    var t = /^#(map|tpl|data)$/.exec(location.hash);
     tab = t ? t[1] : "tree";
     NodeScreen.enter(id);
     render(); window.scrollTo(0, 0);
@@ -1500,7 +1604,7 @@ window.DataScreen = (function () {
   window.addEventListener("hashchange", route);
   Btn.decorate();
   Store.init({ ids: Units.ids, onSave: function (ok) { Ui.show($("banner"), !ok); } });
-  [TreeScreen, NodeScreen, TplScreen, DataScreen].forEach(function (s) { s.init({ render: render, go: go, start: start, next: next, scope: function () { return runScope; } }); });
+  [TreeScreen, MapScreen, NodeScreen, TplScreen, DataScreen].forEach(function (s) { s.init({ render: render, go: go, start: start, next: next, scope: function () { return runScope; } }); });
   Ui.show($("banner"), !Store.ok());
   route(); GAuth.preload();
   Theme.apply();
