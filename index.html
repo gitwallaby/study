@@ -10,58 +10,77 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>study 版 202612251325</title>
+<title>study 版 202612251658</title>
+<script>
+/* 最初の描画の前に、明るい配色か暗い配色かを決める(ちらつき防止) */
+(function () { var t = null; try { t = localStorage.getItem("study_theme"); } catch (e) {}
+  var light = t === "light" || (t !== "dark" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.setAttribute("data-theme", light ? "light" : "dark"); })();
+</script>
 <style>
-:root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
+/* 色・大きさ・余白はここだけで決める。部品はこの変数だけを使う */
+:root{--f1:12px;--f2:15px;--f3:22px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--pill:999px;--tap:44px;--line-w:1px;--wide:430px;--footh:56px;--dur:.15s;
+--bg:#0f1220;--card:#1a1e2f;--card2:#262c45;--line:#39426a;--txt:#eceffa;--sub:#a3add0;--acc:#3b66e0;--on-acc:#fff;--acct:#94b2ff;--accbg:#22325f;--ok:#3ecf8e;--warn:#f5a524;--bad:#f27474;--on-mark:#10121c}
+:root[data-theme=light]{--bg:#f3f5fb;--card:#fff;--card2:#e8edfa;--line:#c6cee6;--txt:#171b2c;--sub:#525c80;--acc:#2456d6;--acct:#1f4cc4;--accbg:#dbe6ff;--ok:#0d7049;--warn:#b46a00;--bad:#bd2727;--on-mark:#fff;color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#000;color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
-#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(84px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-header.top h1{font-size:18px;margin:0}
-header.top .ver{font-size:10px;color:var(--sub);font-weight:400;margin-left:8px}
-.icbtn{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:38px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.icbtn .ic{width:20px;height:20px}
-.banner{background:#3a2a12;color:#ffd9a0;font-size:11px;padding:5px 16px}
-main{padding:14px 16px}
-h2{font-size:14px;margin:18px 0 8px}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-size:var(--f2);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+#app{max-width:var(--wide);margin:0 auto;min-height:100vh;padding-bottom:var(--footh)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--s2) + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) var(--s3) var(--s2);border-bottom:var(--line-w) solid var(--line);display:flex;align-items:center;justify-content:space-between}
+header.top h1{font-size:var(--f2);margin:0}
+header.top .ver{font-size:var(--f1);color:var(--sub);font-weight:400;margin-left:var(--s2)}
+.icbtn{background:transparent;border:var(--line-w) solid var(--line);color:var(--txt);border-radius:var(--r1);width:var(--tap);height:var(--tap);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icbtn .ic{width:var(--f3);height:var(--f3)}
+.banner{background:var(--card2);color:var(--warn);font-size:var(--f1);padding:var(--s1) var(--s3)}
+main{padding:var(--s3)}
+h2{font-size:var(--f2);margin:var(--s3) 0 var(--s2)}
 h2:first-child{margin-top:0}
-h3{font-size:19px;margin:6px 0 8px;line-height:1.4}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sub{color:var(--sub);font-size:12px;line-height:1.5}
-.el{border-top:1px solid var(--line);padding:10px 0}
+h3{font-size:var(--f3);margin:var(--s1) 0 var(--s2);line-height:1.4}
+.card{background:var(--card);border:var(--line-w) solid var(--line);border-radius:var(--r2);padding:var(--s2);margin-bottom:var(--s2)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.sub{color:var(--sub);font-size:var(--f1);line-height:1.5}
+.el{border-top:var(--line-w) solid var(--line);padding:var(--s2) 0}
 .el:first-child{border-top:0;padding-top:0}
-input[type=text],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 8px;font:inherit;font-size:14px}
-textarea{resize:vertical;min-height:70px;font-size:13px;line-height:1.6}
+input[type=text],textarea,select{width:100%;background:var(--bg);border:var(--line-w) solid var(--line);color:var(--txt);border-radius:var(--r1);padding:var(--s2);font:inherit;font-size:var(--f2)}
+textarea{resize:vertical;min-height:calc(var(--tap) * 2);line-height:1.6}
 button{font:inherit;color:inherit;cursor:pointer}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.btns3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
-nav.bot button{background:none;border:0;padding:9px 2px 10px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
-nav.bot button.on{color:var(--acc);font-weight:700}
-nav.bot .ic{width:22px;height:22px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
+.btns3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
+.foot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:var(--wide);z-index:7;background:var(--card);border-top:var(--line-w) solid var(--line);padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+.dock{padding:var(--s2) var(--s3);border-bottom:var(--line-w) solid var(--line)}
+.dock:empty{display:none}
+.dockrow{display:flex;gap:var(--s2);align-items:stretch}
+.dockrow>.btn.wide{flex:1;min-width:0}
+.dockrow+.dockrow{margin-top:var(--s2)}
+nav.bot{display:grid;grid-template-columns:repeat(3,1fr)}
+nav.bot button{background:none;border:0;min-height:var(--tap);padding:var(--s1) 0;font-size:var(--f1);color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bot button.on{color:var(--acct);font-weight:700}
+nav.bot .ic{width:var(--f3);height:var(--f3)}
 </style>
 </head>
 <body>
 <div id="app">
 <header class="top">
-  <h1>study<span class="ver">版 202612251325</span></h1>
+  <h1>study<span class="ver">版 202612251658</span></h1>
   <button class="icbtn" id="hsync" type="button" aria-label="ドライブと同期" data-ico="cloud"></button>
 </header>
 <div class="banner u-hide" id="banner">この端末では保存できません</div>
 <main id="main"></main>
 </div>
+<div class="foot" id="foot">
+<div class="dock" id="dock"></div>
 <nav class="bot">
   <button type="button" data-tab="tree" data-ico="flow">単元</button>
   <button type="button" data-tab="tpl" data-ico="list">定型文</button>
   <button type="button" data-tab="data" data-ico="data">データ</button>
 </nav>
+</div>
 <div class="toast u-hide" id="toast" role="status"></div>
 <!-- part:Ui v202612241813 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
 <style>
 /* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
-.u-mt4{margin-top:4px!important}.u-mt6{margin-top:6px!important}.u-mt8{margin-top:8px!important}.u-mt10{margin-top:10px!important}
-.u-mb6{margin-bottom:6px!important}.u-mb10{margin-bottom:10px!important}
+.u-mt4{margin-top:var(--s1)!important}.u-mt6{margin-top:var(--s1)!important}.u-mt8{margin-top:var(--s2)!important}.u-mt10{margin-top:var(--s2)!important}
+.u-mb6{margin-bottom:var(--s1)!important}.u-mb10{margin-bottom:var(--s2)!important}
 .u-w100{width:100%!important}
 /* 最初は隠す・出し入れする要素の共通クラス(Ui.show で付け外し)。inline の display と同じ強さにするため !important */
 .u-hide{display:none!important}
@@ -92,21 +111,22 @@ window.Ui = (function () {
 <!-- part:Btn v202612241813 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
-.btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
+.btn{background:var(--acc);color:var(--on-acc);border:var(--line-w) solid var(--acc);border-radius:var(--r2);min-height:var(--tap);padding:var(--s2) var(--s3);font-weight:700;font-size:var(--f2);width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background var(--dur) ease,color var(--dur) ease,border-color var(--dur) ease,transform var(--dur) ease}
+.btn.wide{display:block;width:100%}
 .btn:active{transform:scale(.97)}
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .btn .ic{vertical-align:-.2em;margin-right:.4em}
-.btn.sub{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:500}
-.btn.warn{background:transparent;border:1px solid var(--bad);color:#ffb3b3;font-weight:500;position:relative;overflow:hidden}
-.btn.sm{width:auto;padding:7px 12px;font-size:12px;border-radius:10px;display:inline-block}
+.btn.sub{background:transparent;border-color:var(--line);color:var(--txt);font-weight:500}
+.btn.warn{background:transparent;border-color:var(--bad);color:var(--bad);font-weight:500;position:relative;overflow:hidden}
+.btn.sm{width:auto;padding:var(--s1) var(--s2);font-size:var(--f1);border-radius:var(--r1);display:inline-block}
 .btns .btn.sm{width:100%}
-.btn.warn.arm{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn.warn.arm::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.85);animation:btn-count 3s linear forwards}
+.btn.warn.arm{background:var(--bad);border-color:var(--bad);color:var(--on-mark)}
+.btn.warn.arm::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--on-mark);animation:btn-count 3s linear forwards}
 @keyframes btn-count{to{width:0}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}.btn.warn.arm::after{animation:none}}
 </style>
 <script>
-/* Btn: ボタンの部品。種類は3つ(main=主・sub=副・warn=注意)、大きさは2つ(普通・sm=小)。
+/* Btn: ボタンの部品。種類は3つ(main=主・sub=副・warn=注意)、大きさは3つ(普通・sm=小・wide=横いっぱい)。
    使い方: Btn.html(ラベル, {kind, size, tag, attr(属性の文字列), cls(足すクラス), armLabel, icon}) でボタンの文字列を作る。
    kind:"raw" は「btn」の見た目を付けない(クラスは cls だけ。カレンダーの日・一覧の1行・切り替えボタン用)。style は受け付けない(余白は Ui の u- クラスを cls に)。
    注意(warn)は2回押し: 1回目で赤く塗りつぶして3秒数え、そのあいだにもう一度押すと本来の動きが走る(3秒たつと元に戻る)。
@@ -135,7 +155,7 @@ window.Btn = (function () {
   }
   function cls(kind, size, extra) {
     if (kind === "raw") return extra || "";
-    return "btn" + (size === "sm" ? " sm" : "") + (kind === "sub" ? " sub" : kind === "warn" ? " warn" : "") + (extra ? " " + extra : "");
+    return "btn" + (size === "sm" ? " sm" : size === "wide" ? " wide" : "") + (kind === "sub" ? " sub" : kind === "warn" ? " warn" : "") + (extra ? " " + extra : "");
   }
   function html(label, o) {
     o = o || {};
@@ -405,10 +425,40 @@ window.Units = (function () {
     var line = chain(n).concat([n]).map(function (p) { return p.id; });
     return EXITS.filter(function (x) { return x.links.some(function (l) { return line.indexOf(l) >= 0 || under(n, l); }); });
   }
-  return { tree: TREE, exits: EXITS, guide: GUIDE_URL, ids: IDS, get: get, chain: chain, parentPath: parentPath, exitsOf: exitsOf };
+  return { tree: TREE, roots: [TREE], exits: EXITS, guide: GUIDE_URL, ids: IDS, get: get, chain: chain, parentPath: parentPath, exitsOf: exitsOf };
 })();
 </script>
 <!-- /part:Units -->
+<!-- part:Drill v202612251651 needs:Units,Store -->
+<script>
+/* Drill: 出題パターン(一番下の箱)の集まりを扱う。画面は知らない。
+   Drill.leaves(箱) = その下の出題パターン / Drill.stat(箱) = {n, r1, r2, r3} / Drill.scope(箱の id, "" は全部) = 出題パターンの配列
+   Drill.resume() = 「続きから」で開くパターンの id(前に開いていたもの。無ければ、できたでない最初のもの) / Drill.seen(id) = 開いたことを覚える */
+window.Drill = (function () {
+  var LAST = "study_last";
+  function leaves(n) { return n.kids.length ? n.kids.reduce(function (a, k) { return a.concat(leaves(k)); }, []) : [n]; }
+  function stat(n) {
+    var st = { n: 0, r1: 0, r2: 0, r3: 0 };
+    leaves(n).forEach(function (p) { st.n++; var r = Store.result(p.id); if (r) st["r" + r]++; });
+    return st;
+  }
+  function scope(id) {
+    var n = id && Units.get(id);
+    var roots = !n ? Units.roots : n.exit ? n.links.map(Units.get) : [n];
+    return roots.reduce(function (a, r) { return a.concat(leaves(r)); }, []);
+  }
+  function isLeaf(n) { return !!n && !n.exit && !n.kids.length; }
+  function seen(id) { Store.setPref(LAST, id); }
+  function resume() {
+    var last = Units.get(Store.pref(LAST) || "");
+    if (isLeaf(last)) return last.id;
+    var all = scope("");
+    return (all.filter(function (p) { return Store.result(p.id) !== 1; })[0] || all[0]).id;
+  }
+  return { leaves: leaves, stat: stat, scope: scope, isLeaf: isLeaf, seen: seen, resume: resume };
+})();
+</script>
+<!-- /part:Drill -->
 <!-- part:Prompt v202612251325 needs:(なし) -->
 <script>
 /* Prompt: AI に渡す文章(最初の定型文と、差し込み)。画面も保存も知らない。
@@ -476,6 +526,8 @@ window.Store = (function () {
   }
   function rec(id) { return S["n_" + id] || {}; }
   function setRec(id, key, val) { var r = Object.assign({}, rec(id)); r[key] = val; S["n_" + id] = r; save(); }
+  /* 出題パターンの結果: 1=できた 2=あやしい 3=できない 0=まだ。新しい欄 res が無い古い記録は、理解度 und から読む(解ける=できた、あいまい・分かった=あやしい) */
+  function result(id) { var r = rec(id); return r.res || { 1: 2, 2: 2, 3: 1 }[r.und] || 0; }
   function level() { return S.level || 2; }
   function setLevel(v) { S.level = v; save(); }
   function templates() { return S.tpl; }
@@ -498,7 +550,7 @@ window.Store = (function () {
   function sync() { return DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: envelope, apply: merge }); }
   function synced() { snapPrev = DriveSync.snap(S, keys); write(); setPref(AT_KEY, stamp()); }
   function lastSync() { return pref(AT_KEY); }
-  return { init: init, ok: function () { return storeOK; }, pref: pref, setPref: setPref, rec: rec, setRec: setRec, level: level, setLevel: setLevel,
+  return { init: init, ok: function () { return storeOK; }, pref: pref, setPref: setPref, rec: rec, setRec: setRec, result: result, level: level, setLevel: setLevel,
     templates: templates, addTemplate: addTemplate, removeTemplate: removeTemplate, editTemplate: editTemplate, resetTemplates: resetTemplates,
     stamp: stamp, envelope: envelope, parseBackup: parseBackup, replace: replace, wipe: wipe, sync: sync, synced: synced, lastSync: lastSync };
 })();
@@ -506,9 +558,9 @@ window.Store = (function () {
 <!-- /part:Store -->
 <!-- part:Toast v202612251325 needs:Ui -->
 <style>
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--footh) + var(--s2));max-width:calc(var(--wide) - var(--s3) * 2);width:calc(100% - var(--s3) * 2);background:var(--card2);border:var(--line-w) solid var(--line);border-radius:var(--r1);padding:var(--s2);font-size:var(--f1);text-align:center;z-index:9;display:flex;align-items:center;justify-content:center;gap:var(--s2)}
 .toast.w{color:var(--warn)}
-.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.msg{font-size:var(--f1);color:var(--sub);min-height:var(--s3);margin-top:var(--s1)}
 .msg.w{color:var(--warn)}
 </style>
 <script>
@@ -579,13 +631,13 @@ window.Files = (function () {
 <!-- /part:Files -->
 <!-- part:Pick v202612251325 needs:Ui,Btn -->
 <style>
-.seg{display:flex;gap:6px}
-.seg button{flex:1;background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:12px;color:var(--sub)}
-.seg button.on{border-color:var(--acc);color:var(--txt);font-weight:700;background:var(--card2)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;text-align:left}
-.chip.on{border-color:var(--acc);background:#2b3168;font-weight:700}
-.lv{display:flex;align-items:center;gap:8px;margin-top:10px}
+.seg{display:flex;gap:var(--s1)}
+.seg button{flex:1;min-height:var(--tap);background:transparent;border:var(--line-w) solid var(--line);border-radius:var(--r1);padding:var(--s1) 0;font-size:var(--f1);color:var(--sub)}
+.seg button.on{border-color:var(--acct);color:var(--txt);font-weight:700;background:var(--accbg)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.chip{background:var(--card2);border:var(--line-w) solid var(--line);border-radius:var(--pill);min-height:var(--tap);padding:var(--s1) var(--s2);font-size:var(--f1);text-align:left}
+.chip.on{border-color:var(--acct);background:var(--accbg);font-weight:700}
+.lv{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2)}
 .lv>.sub{white-space:nowrap}
 .lv .seg{flex:1}
 </style>
@@ -606,76 +658,105 @@ window.Pick = (function () {
 })();
 </script>
 <!-- /part:Pick -->
-<!-- part:Tree v202612251325 needs:Ui,Btn -->
+<!-- part:Tree v202612251651 needs:Ui,Btn -->
 <style>
-.tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--sub);white-space:nowrap;vertical-align:middle}
+.tag{display:inline-block;font-size:var(--f1);border:var(--line-w) solid var(--line);border-radius:var(--pill);padding:0 var(--s1);color:var(--sub);white-space:nowrap;vertical-align:middle}
 .tag.un{border-color:var(--warn);color:var(--warn)}
-.tree{list-style:none;margin:0;padding:0}
-.tree li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
-.tree li:first-child{border-top:0}
-.tw{width:30px;flex:none;background:none;border:0;color:var(--sub);font-size:12px;padding:0}
-.tw.none{visibility:hidden}
-.nd{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;text-align:left;padding:11px 0;font-size:14px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:var(--s3);border-left:var(--line-w) solid var(--line)}
+.tree ul>li{position:relative}
+.tree ul>li::before{content:"";position:absolute;left:0;top:calc(var(--tap) / 2);width:var(--s1);border-top:var(--line-w) solid var(--line)}
+.tree .ln{display:flex;align-items:center}
+.tw{width:var(--tap);min-height:var(--tap);flex:none;background:none;border:0;color:var(--sub);font-size:var(--f1);padding:0}
+.tw.none{width:var(--s2)}
+.nd{flex:1;min-width:0;min-height:var(--tap);display:flex;flex-direction:column;justify-content:center;gap:var(--s1);background:none;border:0;text-align:left;padding:var(--s1) 0;font-size:var(--f2)}
+.nd .l1{display:flex;align-items:center;gap:var(--s2);width:100%}
 .nd .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.dot{width:10px;height:10px;border-radius:50%;border:1px solid #4a5280;flex:none}
+.nd .l2{display:flex;align-items:center;gap:var(--s2);width:100%;font-size:var(--f1);color:var(--sub)}
+.bar{flex:1;display:flex;height:var(--s1);border-radius:var(--pill);background:var(--card2);overflow:hidden}
+.bar i{display:block;transition:flex-grow var(--dur) ease}
+.bar .r1{background:var(--ok)}.bar .r2{background:var(--warn)}.bar .r3{background:var(--bad)}
+.dot{width:var(--s2);height:var(--s2);border-radius:50%;border:var(--line-w) solid var(--sub);flex:none;display:inline-block}
+.dot.r1{background:var(--ok);border-color:var(--ok)}
+.dot.r2{background:var(--warn);border-color:var(--warn)}
+.dot.r3{background:var(--bad);border-color:var(--bad)}
 .dot.u1{background:var(--bad);border-color:var(--bad)}
 .dot.u2{background:var(--warn);border-color:var(--warn)}
 .dot.u3{background:var(--ok);border-color:var(--ok)}
-.chip .dot{display:inline-block}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <script>
-/* Tree: 木の一覧と、理解度の丸・印。中身のデータと状態は受け取るだけ。
-   Tree.html(根, {isOpen(id), und(id)}) = 開閉できる木 / Tree.list(箱の配列, und(id)) = 平らな一覧
-   Tree.dot(理解度) / Tree.tag(箱) = 「未確認」の印。data-tw=開閉、data-go=箱を開く */
+/* Tree: 木の一覧と、進みの棒・結果の丸・印。中身のデータと状態は受け取るだけ。
+   Tree.html(箱の配列, {isOpen(id), res(id), stat(箱)}) = 開閉できる木(箱は進みの棒、出題パターンは結果の丸)
+   Tree.bar(stat) = 進みの棒と「できた/全部」 / stat = {n, r1, r2, r3}
+   Tree.dot(理解度) / Tree.mark(結果) / Tree.tag(箱) = 「未確認」の印。data-tw=開閉、data-go=箱を開く */
 window.Tree = (function () {
+  var RES = ["まだ", "できた", "あやしい", "できない"];
   function dot(u) { return '<span class="dot u' + (u | 0) + '"></span>'; }
+  function mark(r) { return '<span class="dot r' + (r | 0) + '" role="img" aria-label="' + RES[r | 0] + '"></span>'; }
   function tag(n) { return n.un ? ' <span class="tag un">未確認</span>' : ""; }
-  function name(n, und) {
-    return Btn.html('<span class="nm">' + Ui.esc(n.name) + tag(n) + "</span>" + dot(und(n.id)), { kind: "raw", cls: "nd", icon: false, attr: 'type="button" data-go="' + n.id + '"' });
+  function bar(st) {
+    function seg(k) { return st[k] ? '<i class="' + k + '" style="flex-grow:' + st[k] + '"></i>' : ""; }
+    var rest = st.n - st.r1 - st.r2 - st.r3;
+    return '<span class="bar" role="img" aria-label="できた ' + st.r1 + "・あやしい " + st.r2 + "・できない " + st.r3 + "・全 " + st.n + '">' +
+      seg("r1") + seg("r2") + seg("r3") + (rest ? '<i style="flex-grow:' + rest + '"></i>' : "") + "</span><span>" + st.r1 + "/" + st.n + "</span>";
   }
-  function rows(n, depth, o) {
-    var has = n.kids.length > 0, on = o.isOpen(n.id);
-    var h = '<li style="padding-left:' + (depth * 14) + 'px">' +
-      Btn.html(on ? "▼" : "▶", { kind: "raw", cls: "tw" + (has ? "" : " none"), icon: false, attr: 'type="button" data-tw="' + n.id + '" aria-label="' + (on ? "閉じる" : "開く") + '" aria-expanded="' + on + '"' }) +
-      name(n, o.und) + "</li>";
-    if (has && on) n.kids.forEach(function (k) { h += rows(k, depth + 1, o); });
-    return h;
+  function row(n, o) {
+    var leaf = !n.kids.length, on = !leaf && o.isOpen(n.id);
+    var tw = leaf ? '<span class="tw none"></span>' :
+      Btn.html(on ? "▼" : "▶", { kind: "raw", cls: "tw", icon: false, attr: 'type="button" data-tw="' + n.id + '" aria-label="' + (on ? "閉じる" : "開く") + '" aria-expanded="' + on + '"' });
+    var inner = leaf ? '<span class="l1"><span class="nm">' + Ui.esc(n.name) + "</span>" + mark(o.res(n.id)) + "</span>" :
+      '<span class="l1"><span class="nm">' + Ui.esc(n.name) + '</span></span><span class="l2">' + bar(o.stat(n)) + "</span>";
+    return '<li><div class="ln">' + tw + Btn.html(inner, { kind: "raw", cls: "nd", icon: false, attr: 'type="button" data-go="' + n.id + '"' }) + "</div>" +
+      (on ? "<ul>" + n.kids.map(function (k) { return row(k, o); }).join("") + "</ul>" : "") + "</li>";
   }
-  function wrap(h) { return '<ul class="tree">' + h + "</ul>"; }
-  return { html: function (root, o) { return wrap(rows(root, 0, o)); }, list: function (items, und) { return wrap(items.map(function (x) { return "<li>" + name(x, und) + "</li>"; }).join("")); }, dot: dot, tag: tag };
+  function html(nodes, o) { return '<ul class="tree">' + nodes.map(function (n) { return row(n, o); }).join("") + "</ul>"; }
+  return { html: html, bar: bar, dot: dot, mark: mark, tag: tag };
 })();
 </script>
 <!-- /part:Tree -->
-<!-- part:TreeScreen v202612251325 needs:Units,Store,Tree,Opener,Ui,Btn -->
+<!-- part:TreeScreen v202612251651 needs:Units,Store,Drill,Tree,Opener,Ui,Btn -->
+<style>
+.btn.resume{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.resume small{font-size:var(--f1);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+</style>
 <script>
-/* TreeScreen: 単元の一覧の画面(開いている箱は覚える)。
-   画面の部品はどれも html() と、必要なら click(押されたボタンの属性を読む関数, ボタン) / input(要素) / change(要素) を持つ */
+/* TreeScreen: ホーム。単元の進みの木と、下の「続きから」(開いている箱は覚える)。
+   画面の部品はどれも html() と、必要なら dock()(下の一番大事な操作) / click(押されたボタンの属性を読む関数, ボタン) / input(要素) / change(要素) を持つ */
 window.TreeScreen = (function () {
   var OPEN_KEY = "study_open", app = null, open = null;
-  function und(id) { return Store.rec(id).und; }
   function init(a) {
     app = a;
     try { var o = JSON.parse(Store.pref(OPEN_KEY) || "null"); if (o && typeof o === "object") open = o; } catch (e) {}
-    if (!open) open = { a: 1, a2: 1, cnt: 1, prb: 1 };
+    if (!open) open = { a: 1, a2: 1 };
+    Units.roots.forEach(function (r) { if (r.id !== "a" && !(r.id in open)) open[r.id] = 1; });
   }
+  function toggle(id) { open[id] = open[id] ? 0 : 1; Store.setPref(OPEN_KEY, JSON.stringify(open)); app.render(); }
+  function treeHtml(nodes) { return Tree.html(nodes, { isOpen: function (id) { return !!open[id]; }, res: Store.result, stat: Drill.stat }); }
   function html() {
-    return Ui.card(Tree.html(Units.tree, { isOpen: function (id) { return !!open[id]; }, und: und })) + "<h2>出口</h2>" +
-      Ui.card(Tree.list(Units.exits, und)) +
-      Btn.html("学習指導要領", { kind: "sub", icon: "ext", attr: 'type="button" data-url="' + Units.guide + '"' });
+    return Units.roots.map(function (r) { return Ui.card(treeHtml([r])); }).join("") + "<h2>出口</h2>" +
+      Pick.chips(Units.exits.map(function (x) { return { key: "data-go", value: x.id, html: Ui.esc(x.name) }; })) +
+      Btn.html("学習指導要領", { kind: "sub", icon: "ext", cls: "u-mt10", attr: 'type="button" data-url="' + Units.guide + '"' });
+  }
+  function dock() {
+    var p = Units.get(Drill.resume());
+    return '<div class="dockrow">' + Btn.html('<span>続きから</span><small>' + Ui.esc(p.name) + "</small>", { size: "wide", cls: "resume", attr: 'type="button" data-resume="1"' }) + "</div>";
   }
   function click(a) {
-    if (a("data-tw")) { var id = a("data-tw"); if (open[id]) delete open[id]; else open[id] = 1; Store.setPref(OPEN_KEY, JSON.stringify(open)); app.render(); }
+    if (a("data-tw")) toggle(a("data-tw"));
     else if (a("data-go")) app.go("#n=" + a("data-go"));
     else if (a("data-url")) Opener.open(a("data-url"));
+    else if (a("data-resume")) app.go("#n=" + Drill.resume());
   }
-  return { init: init, html: html, click: click };
+  return { init: init, html: html, dock: dock, click: click, toggle: toggle, treeHtml: treeHtml };
 })();
 </script>
 <!-- /part:TreeScreen -->
-<!-- part:NodeScreen v202612251325 needs:Units,Store,Prompt,Pick,Tree,Opener,Ui,Btn -->
+<!-- part:NodeScreen v202612251651 needs:Units,Store,Drill,Prompt,Pick,Tree,TreeScreen,Opener,Ui,Btn -->
 <style>
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12px;color:var(--sub)}
-.crumb a{color:var(--acc);text-decoration:none;padding:4px 2px}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:var(--f1);color:var(--sub)}
+.crumb a{color:var(--acct);text-decoration:none;padding:var(--s2) var(--s1)}
+.prog{display:flex;align-items:center;gap:var(--s2);font-size:var(--f1);color:var(--sub);margin-bottom:var(--s2)}
 </style>
 <script>
 /* NodeScreen: 1つの箱の画面(理解度・下の箱・出口・AIに聞く・メモ)。
@@ -684,7 +765,7 @@ window.NodeScreen = (function () {
   var UND = [[0, "未"], [1, "あいまい"], [2, "分かった"], [3, "解ける"]];
   var app = null, nodeId = "", sel = { tpl: "", exit: "", text: "" };
   function init(a) { app = a; }
-  function enter(id) { if (id !== nodeId) { sel = { tpl: "", exit: "", text: "" }; nodeId = id; } }
+  function enter(id) { if (id !== nodeId) { sel = { tpl: "", exit: "", text: "" }; nodeId = id; } if (Drill.isLeaf(Units.get(id))) Drill.seen(id); }
   function node() { return Units.get(nodeId); }
   /* いま使う出口: 箱が出口ならその名前。そうでなければ、選んだ出口 → この箱につながる最初の出口 → 最初の出口 */
   function exitOf(n) { var x = Units.get(sel.exit); return (x && x.exit ? x : Units.exitsOf(n)[0]) || Units.exits[0]; }
@@ -701,7 +782,7 @@ window.NodeScreen = (function () {
   }
   function links(n) {
     var h = "";
-    if (n.kids.length) h += "<h2>下の箱</h2>" + goChips(n.kids, function (k) { var u = Store.rec(k.id).und; return u ? " " + Tree.dot(u) : ""; });
+    if (n.kids.length) h += '<div class="card u-mt10">' + TreeScreen.treeHtml(n.kids) + "</div>";
     if (n.exit) h += "<h2>使う単元</h2>" + goChips(n.links.map(Units.get));
     else { var ex = Units.exitsOf(n); if (ex.length) h += "<h2>出口</h2>" + goChips(ex); }
     return h;
@@ -721,12 +802,14 @@ window.NodeScreen = (function () {
     var n = node(), r = Store.rec(n.id);
     var h = crumb(n) + "<h3>" + Ui.esc(n.name) + "</h3>";
     h += n.un ? '<div class="u-mb10">' + Tree.tag(n).trim() + "</div>" : n.ref ? '<div class="u-mb10"><span class="tag">指導要領 ' + Ui.esc(n.ref) + "</span></div>" : "";
+    if (n.kids.length) h += '<div class="prog">' + Tree.bar(Drill.stat(n)) + "</div>";
     h += Pick.seg(UND, r.und | 0, "data-und", "理解度") + links(n) + askArea(n);
     return h + '<h2>メモ</h2><textarea id="memo" rows="4" aria-label="メモ">' + Ui.esc(r.memo || "") + "</textarea>";
   }
   function refill() { sel.text = selText(); document.getElementById("q").value = sel.text; }
   function click(a) {
     if (a("data-go")) app.go("#n=" + a("data-go"));
+    else if (a("data-tw")) TreeScreen.toggle(a("data-tw"));
     else if (a("data-und") != null) { Store.setRec(nodeId, "und", +a("data-und")); app.render(); }
     else if (a("data-tpl")) { sel.tpl = a("data-tpl"); sel.text = selText(); app.render(); }
     else if (a("data-level")) { Store.setLevel(+a("data-level")); sel.text = selText(); app.render(); }
@@ -757,8 +840,9 @@ window.TplScreen = (function () {
   }
   function html() {
     return Ui.card(Store.templates().map(item).join("") || Ui.empty("なし")) +
-      Ui.btns(Btn.html("足す", { kind: "sub", attr: 'type="button" data-tadd="1"' }) + Btn.html("最初の9個に戻す", { kind: "warn", attr: 'type="button" data-treset="1"' }));
+      Btn.html("最初の9個に戻す", { kind: "warn", attr: 'type="button" data-treset="1"' });
   }
+  function dock() { return '<div class="dockrow">' + Btn.html("足す", { size: "wide", attr: 'type="button" data-tadd="1"' }) + "</div>"; }
   function click(a) {
     if (a("data-tadd")) { Store.addTemplate(); app.render(); }
     else if (a("data-tdel")) { Store.removeTemplate(a("data-tdel")); app.render(); }
@@ -768,14 +852,14 @@ window.TplScreen = (function () {
     var key = t.hasAttribute("data-tname") ? "name" : t.hasAttribute("data-ttext") ? "text" : "";
     if (key) Store.editTemplate(t.getAttribute(key === "name" ? "data-tname" : "data-ttext"), key, t.value);
   }
-  return { init: function (a) { app = a; }, html: html, click: click, input: input };
+  return { init: function (a) { app = a; }, html: html, dock: dock, click: click, input: input };
 })();
 </script>
 <!-- /part:TplScreen -->
 <!-- part:DataScreen v202612251325 needs:Store,GAuth,Files,Toast,Ui,Btn -->
 <style>
 .file{display:none}
-.danger{margin-top:48px;padding-top:16px;border-top:1px dashed var(--bad)}
+.danger{margin-top:calc(var(--s3) * 3);padding-top:var(--s3);border-top:var(--line-w) dashed var(--bad)}
 </style>
 <script>
 /* DataScreen: ドライブと同期・バックアップ・全部消す。
@@ -786,13 +870,14 @@ window.DataScreen = (function () {
   function html() {
     var at = Store.lastSync(), h = "<h2>ドライブ</h2>";
     h += Ui.card((!GAuth.native() && !GAuth.sharedId() ? '<div class="sub">クライアント ID</div><input type="text" id="gcid" class="u-mb10" value="' + Ui.esc(GAuth.ownId()) + '" autocomplete="off">' : "") +
-      Btn.html("同期", { icon: "cloud", attr: 'type="button" data-sync="1"' }) + '<div class="msg" id="sync-msg">' + (at ? "前回 " + fmtAt(at) : "") + "</div>");
+'<div class="msg" id="sync-msg">' + (at ? "前回 " + fmtAt(at) : "") + "</div>");
     h += "<h2>バックアップ</h2>" + Ui.card(Btn.html("保存", { icon: "download", attr: 'type="button" data-export="1"' }) +
       Btn.html('読み込む<input type="file" class="file" id="imp" accept=".json,application/json">', { tag: "label", kind: "sub", cls: "u-mt8", icon: "upload" }) +
       (pending ? '<div class="u-mt8 sub">' + Ui.esc(pending.name) + "</div>" + Btn.html("この内容に置き換える", { kind: "warn", cls: "u-mt6", attr: 'type="button" data-apply="1"' }) : "") +
       '<div class="msg" id="data-msg"></div>');
     return h + '<div class="danger">' + Btn.html("全部消す", { kind: "warn", attr: 'type="button" data-wipe="1"' }) + "</div>";
   }
+  function dock() { return '<div class="dockrow">' + Btn.html("同期", { size: "wide", icon: "cloud", attr: 'type="button" data-sync="1"' }) + "</div>"; }
   function sync() {
     if (syncing) return;
     if (!GAuth.ok()) { app.go("#data"); setTimeout(function () { Toast.say("sync-msg", "クライアント ID がありません", true); }, 0); return; }
@@ -819,7 +904,7 @@ window.DataScreen = (function () {
       if (!d) Toast.say("data-msg", "study のバックアップではありません", true);
     });
   }
-  return { init: function (a) { app = a; }, html: html, click: click, input: input, change: change, sync: sync, leave: function () { pending = null; } };
+  return { init: function (a) { app = a; }, html: html, dock: dock, click: click, input: input, change: change, sync: sync, leave: function () { pending = null; } };
 })();
 </script>
 <!-- /part:DataScreen -->
@@ -827,14 +912,20 @@ window.DataScreen = (function () {
 /* アプリ本体: 部品をつないで、どの画面を出すかを決めるだけ */
 (function () {
   "use strict";
-  var VER = "202612251325";
+  var VER = "202612251658";
   var tab = "tree";
   function $(id) { return document.getElementById(id); }
   function screen() { return tab === "tpl" ? TplScreen : tab === "data" ? DataScreen : NodeScreen.id() ? NodeScreen : TreeScreen; }
   function render() {
-    $("main").innerHTML = screen().html();
+    var sc = screen();
+    $("main").innerHTML = sc.html();
+    $("dock").innerHTML = sc.dock ? sc.dock() : "";
+    fit();
     Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
   }
+  /* 下の固定部分の高さだけ、本文の下を空ける */
+  function fit() { document.documentElement.style.setProperty("--footh", $("foot").offsetHeight + "px"); }
+  window.addEventListener("resize", fit);
   function route() {
     var m = /^#n=([a-z0-9]+)$/.exec(location.hash), id = m && Units.get(m[1]) ? m[1] : "";
     var t = /^#(tpl|data)$/.exec(location.hash);
